@@ -17,6 +17,12 @@ const Nav: React.FC<NavProps> = ({ className }) => {
   const { toggleTheme, isDark } = useTheme()
   const { navLinks: links, isLinkActive } = useAppNavigation()
   const [isOpen, setIsOpen] = useState(false)
+  // Portals cannot be in the prerendered markup. Mount them after hydration so
+  // the first client render matches the static HTML.
+  const [canPortal, setCanPortal] = useState(false)
+  useEffect(() => {
+    setCanPortal(true)
+  }, [])
 
   const triggerHaptic = useCallback(() => {
     if ("vibrate" in navigator) {
@@ -214,7 +220,7 @@ const Nav: React.FC<NavProps> = ({ className }) => {
         </Button>
       </div>
 
-      {typeof document !== "undefined" &&
+      {canPortal &&
         createPortal(
           <AnimatePresence>
             {isOpen && (

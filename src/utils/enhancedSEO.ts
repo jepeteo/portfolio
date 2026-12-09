@@ -6,6 +6,7 @@ import {
   OG_IMAGE_WIDTH,
   OG_IMAGE_HEIGHT,
   TWITTER_SITE,
+  INDEXABLE_ROBOTS,
   buildRouteJsonLd,
 } from "../config/routeMeta.js"
 
@@ -67,7 +68,7 @@ class SEOManager {
 
     this.setMetaTag("description", config.description)
     this.setMetaTag("keywords", config.keywords?.join(", "))
-    this.setMetaTag("robots", config.robots || "index,follow")
+    this.setMetaTag("robots", config.robots || INDEXABLE_ROBOTS)
     this.setMetaTag("language", config.language || "en")
 
     this.setMetaTag("og:title", config.ogTitle || config.title, true)
@@ -528,7 +529,7 @@ export const defaultSEOConfig: EnhancedSEOConfig = {
   twitterCard: "summary_large_image",
   twitterSite: TWITTER_SITE,
   twitterCreator: site.twitterCreator,
-  robots: "index,follow,max-image-preview:large",
+  robots: INDEXABLE_ROBOTS,
   language: site.locale,
   structuredData: buildRouteJsonLd("/"),
 }

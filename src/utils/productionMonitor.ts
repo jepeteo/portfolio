@@ -512,18 +512,20 @@ const productionMonitor = new ProductionMonitor()
 
 export default productionMonitor
 
-let currentPath = window.location.pathname
-const observer = new MutationObserver(() => {
-  if (window.location.pathname !== currentPath) {
-    currentPath = window.location.pathname
-    productionMonitor.trackPageView(currentPath)
-  }
-})
-
-if (document.body) {
-  observer.observe(document.body, { childList: true, subtree: true })
-} else {
-  document.addEventListener("DOMContentLoaded", () => {
-    observer.observe(document.body, { childList: true, subtree: true })
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+  let currentPath = window.location.pathname
+  const observer = new MutationObserver(() => {
+    if (window.location.pathname !== currentPath) {
+      currentPath = window.location.pathname
+      productionMonitor.trackPageView(currentPath)
+    }
   })
+
+  if (document.body) {
+    observer.observe(document.body, { childList: true, subtree: true })
+  } else {
+    document.addEventListener("DOMContentLoaded", () => {
+      observer.observe(document.body, { childList: true, subtree: true })
+    })
+  }
 }

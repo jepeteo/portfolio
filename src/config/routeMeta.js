@@ -13,6 +13,7 @@ export const OG_IMAGE_HEIGHT = "675"
 export const SITE_NAME = "Theodoros Mentis"
 export const TWITTER_CREATOR = "@jepeteo"
 export const TWITTER_SITE = "@jepeteo"
+export const INDEXABLE_ROBOTS = "index, follow"
 
 const personRef = { "@id": `${SITE_URL}/#person` }
 
@@ -43,32 +44,6 @@ function serviceJsonLd({ path, name, description, serviceType }) {
   }
 }
 
-const homeCrawlableHtml = `<div id="lcp-static-shell" class="v2-grid-bg relative overflow-hidden pt-20 pb-12 md:pt-24 md:pb-16">
-  <div class="container relative z-10">
-    <h1 id="lcp-static-heading" class="font-display text-[clamp(2.6rem,7vw,5.25rem)] font-extrabold leading-[0.95] tracking-tight text-[var(--v2-text)] [text-wrap:balance]">I build and rescue <span class="bg-[linear-gradient(120deg,var(--v2-brand),var(--v2-brand-2)_55%,var(--v2-acid))] bg-clip-text text-transparent">reliable digital systems.</span></h1>
-  </div>
-</div>
-<article id="static-crawl-fallback" class="sr-only" aria-label="Page summary">
-  <p>Senior full-stack engineer with 18+ years across WordPress, WooCommerce, React, infrastructure and automation. Now expanding into fintech.</p>
-  <nav aria-label="Primary links">
-    <a href="/services">I need help with a website</a>
-    <a href="/engineering">Explore my engineering portfolio</a>
-    <a href="/contact">Contact</a>
-  </nav>
-</article>`
-
-const servicesCrawlableHtml = `<article id="static-crawl-fallback" aria-label="Page summary">
-  <h1>Practical web development, WordPress, SEO and technical support.</h1>
-  <p>WordPress, WooCommerce, technical SEO, email/DNS, landing pages, audits and ongoing website support for small businesses and agencies.</p>
-  <nav aria-label="Primary links"><a href="/">Home</a><a href="/contact">Contact</a></nav>
-</article>`
-
-const emergencyCrawlableHtml = `<article id="static-crawl-fallback" aria-label="Page summary">
-  <h1>Website broken or losing enquiries?</h1>
-  <p>Fast help for WordPress errors, broken forms, WooCommerce checkout issues, DNS problems, email setup, SSL errors and urgent website problems.</p>
-  <nav aria-label="Primary links"><a href="/services">All services</a><a href="/">Home</a></nav>
-</article>`
-
 /**
  * Route metadata keyed by pathname.
  */
@@ -79,7 +54,6 @@ export const routeMeta = {
       "I build and rescue reliable digital systems. WordPress, WooCommerce, React, infrastructure and automation. Berlin-based, expanding into fintech.",
     canonicalPath: "/",
     ogType: "website",
-    crawlableHtml: homeCrawlableHtml,
     jsonLd: [],
   },
   "/services": {
@@ -88,7 +62,6 @@ export const routeMeta = {
       "WordPress, WooCommerce, technical SEO, email/DNS, landing pages, audits and ongoing website support for small businesses and agencies.",
     canonicalPath: "/services",
     ogType: "website",
-    crawlableHtml: servicesCrawlableHtml,
     jsonLd: [
       {
         "@context": "https://schema.org",
@@ -110,7 +83,6 @@ export const routeMeta = {
       "Urgent WordPress, WooCommerce, DNS, email and SSL fixes. Broken forms, checkout errors and critical site issues. Fixed quote before work starts.",
     canonicalPath: "/services/emergency-website-help",
     ogType: "website",
-    crawlableHtml: emergencyCrawlableHtml,
     jsonLd: [
       serviceJsonLd({
         path: "/services/emergency-website-help",
@@ -135,10 +107,6 @@ export const routeMeta = {
       "Technical SEO audit: metadata, redirects, indexation, sitemaps, schema and migration risks. Clear priorities and fixed quote before implementation.",
     canonicalPath: "/services/technical-seo-audit",
     ogType: "website",
-    crawlableHtml: `<article id="static-crawl-fallback" aria-label="Page summary">
-  <h1>Technical SEO audit for sites that need to rank and stay indexed.</h1>
-  <p>Review of metadata, redirects, indexation, sitemaps, schema, and migration risks with clear next steps.</p>
-</article>`,
     jsonLd: [
       serviceJsonLd({
         path: "/services/technical-seo-audit",
@@ -160,10 +128,6 @@ export const routeMeta = {
       "WooCommerce checkout repair: payment errors, broken order flow, shipping bugs and plugin conflicts. Fixed quote before work starts.",
     canonicalPath: "/services/woocommerce-checkout-fix",
     ogType: "website",
-    crawlableHtml: `<article id="static-crawl-fallback" aria-label="Page summary">
-  <h1>WooCommerce checkout broken? Let's get orders flowing again.</h1>
-  <p>Focused help for checkout errors, payment display issues, validation bugs, and order flow problems.</p>
-</article>`,
     jsonLd: [
       serviceJsonLd({
         path: "/services/woocommerce-checkout-fix",
@@ -188,10 +152,6 @@ export const routeMeta = {
       "Fix business email delivery, SPF/DKIM/DMARC, DNS records, SSL and Outlook connection issues. Remote support with a fixed quote.",
     canonicalPath: "/services/email-dns-outlook-fix",
     ogType: "website",
-    crawlableHtml: `<article id="static-crawl-fallback" aria-label="Page summary">
-  <h1>Business email, DNS, and Outlook not working reliably?</h1>
-  <p>Fix deliverability, DNS records, SSL, and Outlook connection issues that stop enquiries from reaching you.</p>
-</article>`,
     jsonLd: [
       serviceJsonLd({
         path: "/services/email-dns-outlook-fix",
@@ -216,17 +176,6 @@ export const routeMeta = {
       "Client websites, WordPress and WooCommerce work, React apps, and technical rescues. Archive of delivered projects with filters and case studies.",
     canonicalPath: "/projects",
     ogType: "website",
-    crawlableHtml: `<div id="lcp-static-shell" class="v2-grid-bg relative overflow-hidden pt-28 pb-12 md:pt-32 md:pb-16">
-  <div class="container relative z-10 mx-auto max-w-6xl px-6">
-    <p class="m-0 font-mono text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--v2-acid)]">Projects</p>
-    <h1 id="lcp-static-heading" class="mt-4 max-w-4xl font-display text-[clamp(2.2rem,5.5vw,4.25rem)] font-bold leading-[0.95] tracking-tight text-[var(--v2-text)] [text-wrap:balance]">Client delivery, WordPress, and product work in one archive.</h1>
-    <p id="lcp-static-subtitle" class="mt-5 max-w-2xl text-lg text-[var(--v2-muted)] md:text-xl">Explore selected client delivery, product work and technical experiments by domain, role and technology.</p>
-  </div>
-</div>
-<article id="static-crawl-fallback" class="sr-only" aria-label="Page summary">
-  <p>WordPress, WooCommerce, React, and technical rescue work for businesses and agencies.</p>
-  <nav aria-label="Primary links"><a href="/">Home</a><a href="/engineering">Engineering</a></nav>
-</article>`,
     jsonLd: [
       {
         "@type": "ItemList",
@@ -260,7 +209,6 @@ export const routeMeta = {
       "Private Next.js clinic operations application for appointments, client records and structured daily workflows, designed and built by Theodoros Mentis.",
     canonicalPath: "/projects/mtx-clinic-app",
     ogType: "article",
-    crawlableHtml: `<article id="static-crawl-fallback"><h1>MTX Clinic App</h1><p>Internal clinic application. Screens and live URL are not public.</p></article>`,
     jsonLd: [
       {
         "@type": "SoftwareApplication",
@@ -288,7 +236,6 @@ export const routeMeta = {
     ogImage: `${SITE_URL}/images/projects/stoneyholidaylets.webp`,
     ogImageWidth: "1280",
     ogImageHeight: "720",
-    crawlableHtml: `<article id="static-crawl-fallback"><h1>Stoney Holiday Lets</h1><p>WordPress holiday-let website.</p></article>`,
     jsonLd: [
       {
         "@type": "CreativeWork",
@@ -312,7 +259,6 @@ export const routeMeta = {
       "React and TypeScript applications, internal tools, and technical experiments, separate from client WordPress delivery.",
     canonicalPath: "/engineering",
     ogType: "website",
-    crawlableHtml: `<article id="static-crawl-fallback"><h1>Engineering</h1><p>Applications, tools, and technical experiments.</p></article>`,
     jsonLd: [
       {
         "@type": "ItemList",
@@ -364,7 +310,6 @@ export const routeMeta = {
       "Professional timeline: freelance web development alongside employment in WordPress, WooCommerce, infrastructure, and server administration.",
     canonicalPath: "/experience",
     ogType: "profile",
-    crawlableHtml: `<article id="static-crawl-fallback"><h1>Experience</h1><p>Freelance and employment timeline.</p></article>`,
     jsonLd: [
       {
         "@type": "Occupation",
@@ -387,7 +332,6 @@ export const routeMeta = {
       "Verified professional certificates across frontend, backend, AI, project management, security, and related topics.",
     canonicalPath: "/certifications",
     ogType: "website",
-    crawlableHtml: `<article id="static-crawl-fallback"><h1>Certifications</h1><p>Complete public certificate archive.</p></article>`,
     jsonLd: [
       {
         "@type": "ItemList",
@@ -409,7 +353,6 @@ export const routeMeta = {
       "Senior full-stack engineer based in Berlin. WordPress, WooCommerce, React, infrastructure, and a transition into fintech.",
     canonicalPath: "/about",
     ogType: "profile",
-    crawlableHtml: `<article id="static-crawl-fallback"><h1>About Theodoros Mentis</h1><p>Berlin-based senior full-stack engineer.</p></article>`,
     jsonLd: [
       faqPageSchema(),
       breadcrumb([
@@ -424,16 +367,6 @@ export const routeMeta = {
       "Request a quote or emergency website help. Name, email, and a short description of the problem is enough to start.",
     canonicalPath: "/contact",
     ogType: "website",
-    crawlableHtml: `<div id="lcp-static-shell" class="v2-grid-bg relative overflow-hidden pt-24 pb-6 md:pt-28 md:pb-8">
-  <div class="container relative z-10 mx-auto max-w-6xl px-6">
-    <p class="m-0 font-mono text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--v2-acid)]">Contact</p>
-    <h1 id="lcp-static-heading" class="mt-3 max-w-4xl font-display text-[clamp(1.85rem,4.5vw,3.25rem)] font-bold leading-[0.95] tracking-tight text-[var(--v2-text)] [text-wrap:balance]">Name, email, and what you need.</h1>
-    <p id="lcp-static-subtitle" class="mt-3 max-w-2xl text-base text-[var(--v2-muted)] md:text-lg">A website URL helps for fixes, DNS, and SEO. Optional selectors stay collapsed until you need them.</p>
-  </div>
-</div>
-<article id="static-crawl-fallback" class="sr-only" aria-label="Page summary">
-  <p>Request a quote or emergency website help.</p>
-</article>`,
     jsonLd: [
       {
         "@type": "ContactPage",
@@ -454,16 +387,6 @@ export const routeMeta = {
       "Draft notice for contact details, Resend, Turnstile, PostHog EU, and Vercel Analytics. Not legal advice.",
     canonicalPath: "/privacy",
     ogType: "website",
-    crawlableHtml: `<div id="lcp-static-shell" class="v2-grid-bg relative overflow-hidden pt-24 pb-6 md:pt-28 md:pb-8">
-  <div class="container relative z-10 mx-auto max-w-6xl px-6">
-    <p class="m-0 font-mono text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--v2-acid)]">Privacy</p>
-    <h1 id="lcp-static-heading" class="mt-3 max-w-4xl font-display text-[clamp(1.85rem,4.5vw,3.25rem)] font-bold leading-[0.95] tracking-tight text-[var(--v2-text)] [text-wrap:balance]">Privacy notice</h1>
-    <p id="lcp-static-subtitle" class="mt-3 max-w-2xl text-base text-[var(--v2-muted)] md:text-lg">Draft for the site owner to review. This is not legal advice.</p>
-  </div>
-</div>
-<article id="static-crawl-fallback" class="sr-only" aria-label="Page summary">
-  <p>Draft privacy notice for the contact form, Resend, Cloudflare Turnstile, PostHog EU, and Vercel Analytics.</p>
-</article>`,
     jsonLd: [
       {
         "@type": "WebPage",

@@ -1,4 +1,5 @@
 import { wordpressProjects, webProjects, reactShowcaseProjects } from "./projects"
+import { publicFacingDescription } from "./projectMetaDescription.js"
 import type { Project } from "../types"
 import type { ReactShowcaseProject, WebProject } from "./projects"
 
@@ -223,12 +224,7 @@ export const normalizeWebProject = (project: WebProject): NormalizedProject => {
 
 export const publicProjectDescription = (
   project: Pick<NormalizedProject, "id" | "description">
-) => {
-  if (project.id === "jepeteo") {
-    return "Remote IT support, web development, and digital consulting site."
-  }
-  return project.description
-}
+) => publicFacingDescription(project.id, project.description)
 
 export const normalizeReactProject = (
   project: ReactShowcaseProject

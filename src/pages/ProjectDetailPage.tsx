@@ -4,6 +4,7 @@ import V2PageHero from "../components/ui/V2PageHero"
 import CaseStudyTemplate from "../components/sections/caseStudies/CaseStudyTemplate"
 import { useEnhancedSEO } from "../utils/enhancedSEO"
 import { buildProjectPageJsonLd, buildRouteJsonLd, routeMeta } from "../config/routeMeta.js"
+import { projectPageMetaDescription } from "../content/projectMetaDescription.js"
 import { site } from "../config/site"
 import {
   allNormalizedProjects,
@@ -22,16 +23,20 @@ const ProjectDetailPage: React.FC = () => {
   const title = study?.title ?? project?.title ?? "Project"
   const path = `/projects/${slug ?? ""}`
   const route = routeMeta[path]
-  const archiveDescription = `${title} is listed in Theodoros Mentis's public project archive.`
-  const seoDescription = route?.description ?? archiveDescription
   const bodyDescription = project
     ? publicProjectDescription(project)
-    : archiveDescription
+    : `${title} is listed in Theodoros Mentis's public project archive.`
+  const seoDescription = projectPageMetaDescription({
+    slug: project?.slug ?? slug,
+    title,
+    description: bodyDescription,
+    routeDescription: route?.description,
+  })
   const structuredData = route
     ? buildRouteJsonLd(path)
     : buildProjectPageJsonLd({
         name: title,
-        description: archiveDescription,
+        description: seoDescription,
         path,
       })
   const ogImage = route?.ogImage ?? `${site.url}/social-card.webp`

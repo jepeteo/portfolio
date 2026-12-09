@@ -37,9 +37,18 @@ const HomeBelowFold: React.FC = () => (
   </>
 )
 
+const homeBelowFoldId = "home-below-fold"
+
+function shouldRenderHomeBelowFold() {
+  // The static build includes the sections. Dev and client-side visits
+  // start without them and reveal after the hero paints.
+  if (typeof document === "undefined") return true
+  return document.getElementById(homeBelowFoldId) !== null
+}
+
 const HomePage: React.FC = () => {
   const { isDark } = useTheme()
-  const [showBelowFold, setShowBelowFold] = useState(false)
+  const [showBelowFold, setShowBelowFold] = useState(shouldRenderHomeBelowFold)
 
   useEffect(() => {
     import("../utils/productionMonitor").then(({ default: productionMonitor }) => {
@@ -95,9 +104,11 @@ const HomePage: React.FC = () => {
     <>
       <Hero />
       {showBelowFold ? (
-        <Suspense fallback={null}>
-          <HomeBelowFold />
-        </Suspense>
+        <div id={homeBelowFoldId}>
+          <Suspense fallback={null}>
+            <HomeBelowFold />
+          </Suspense>
+        </div>
       ) : null}
     </>
   )

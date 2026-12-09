@@ -5,23 +5,11 @@ import WordPressProjectGrid from "./WordPressProjectGrid"
 import WebProjectGrid from "./WebProjectGrid"
 import { projectTabFromSearch, type ProjectTab } from "../../../config/navigation"
 
-const getInitialTab = (): ProjectTab => {
-  if (typeof window === "undefined") return "wordpress"
-  const fromQuery = projectTabFromSearch(window.location.search)
-  if (fromQuery) return fromQuery
-  const hash = window.location.hash
-  if (hash.startsWith("#projects")) {
-    const queryIndex = hash.indexOf("?")
-    if (queryIndex !== -1) {
-      const fromHash = projectTabFromSearch(hash.slice(queryIndex))
-      if (fromHash) return fromHash
-    }
-  }
-  return "wordpress"
-}
+// The static HTML is always the default tab. The effect below applies
+// ?tab= after hydration so the first render matches the prerender.
 
 const ProjectsSection: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<ProjectTab>(getInitialTab)
+  const [activeTab, setActiveTab] = useState<ProjectTab>("wordpress")
 
   const updateTabInUrl = useCallback((tab: ProjectTab) => {
     const base = `${window.location.pathname}#projects`

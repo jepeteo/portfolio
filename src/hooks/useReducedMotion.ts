@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
+import { useIsomorphicLayoutEffect } from "./useIsomorphicLayoutEffect"
 
 /**
  * useReducedMotion - Hook to detect user's motion preference
@@ -9,22 +10,16 @@ import { useEffect, useState } from "react"
  * @returns boolean - true if user prefers reduced motion
  */
 export function useReducedMotion(): boolean {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
-    // Check if we're in a browser environment
-    if (typeof window === "undefined") return false
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
 
+  useIsomorphicLayoutEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
-    return mediaQuery.matches
-  })
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
+    setPrefersReducedMotion(mediaQuery.matches)
 
     const handleChange = (event: MediaQueryListEvent) => {
       setPrefersReducedMotion(event.matches)
     }
 
-    // Modern browsers
     mediaQuery.addEventListener("change", handleChange)
 
     return () => {

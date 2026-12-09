@@ -8,6 +8,7 @@ export const OG_IMAGE_HEIGHT: string
 export const SITE_NAME: string
 export const TWITTER_CREATOR: string
 export const TWITTER_SITE: string
+export const INDEXABLE_ROBOTS: "index, follow"
 
 export interface RouteMeta {
   title: string
@@ -17,7 +18,6 @@ export interface RouteMeta {
   ogImage?: string
   ogImageWidth?: string
   ogImageHeight?: string
-  crawlableHtml?: string
   jsonLd: Record<string, unknown>[]
 }
 

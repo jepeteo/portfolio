@@ -82,10 +82,15 @@ test("contact form reaches the first viewport", async ({ page }) => {
 test("contact aria-invalid follows custom errors after empty submit", async ({
   page,
 }) => {
-  await page.goto("/contact")
-  // startTime is set when Contact mounts (after hydration). Wait for the form,
-  // then wait past the 3s bot-timing gate before submitting.
-  await page.locator("#name").waitFor({ state: "visible" })
+  await page.goto("/contact", { waitUntil: "load" })
+  // The form is already in the prerendered HTML. The 3s bot gate starts when
+  // React commits Contact, which can be well after #name is visible. Wait for
+  // that commit, then wait out the gate.
+  await page.waitForFunction(() => {
+    const form = document.querySelector("form")
+    if (!form) return false
+    return Object.keys(form).some((key) => key.startsWith("__reactProps"))
+  })
   await page.waitForTimeout(3200)
   // Bypass native constraint validation so the React submit handler runs.
   await page.locator("form").evaluate((form) => {
