@@ -13,11 +13,11 @@ export function render(url: string): Promise<string> {
   return new Promise((resolve, reject) => {
     let settled = false
     let fatal: unknown = null
-    let timer: ReturnType<typeof setTimeout> | undefined
+    const timeout: { id?: ReturnType<typeof setTimeout> } = {}
     const finish = (handler: () => void) => {
       if (settled) return
       settled = true
-      if (timer) clearTimeout(timer)
+      if (timeout.id !== undefined) clearTimeout(timeout.id)
       handler()
     }
 
@@ -65,7 +65,7 @@ export function render(url: string): Promise<string> {
       }
     )
 
-    timer = setTimeout(() => {
+    timeout.id = setTimeout(() => {
       abort()
       finish(() => reject(new Error(`SSR timed out for ${url}`)))
     }, 30_000)
