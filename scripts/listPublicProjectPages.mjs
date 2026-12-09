@@ -70,7 +70,7 @@ export function listPublicProjectPages() {
       slug,
       {
         title: project.prName,
-        description: String(project.prDescription).slice(0, 160),
+        description: String(project.prDescription),
       },
       WORDPRESS_SOURCE
     )
@@ -83,9 +83,7 @@ export function listPublicProjectPages() {
       project.id,
       {
         title: project.title || project.id,
-        description: String(
-          project.description || project.title || project.id
-        ).slice(0, 160),
+        description: String(project.description || project.title || project.id),
       },
       CLIENT_SOURCE
     )
@@ -98,9 +96,7 @@ export function listPublicProjectPages() {
       project.id,
       {
         title: project.title || project.id,
-        description: String(
-          project.description || project.title || project.id
-        ).slice(0, 160),
+        description: String(project.description || project.title || project.id),
       },
       PERSONAL_SOURCE
     )
@@ -113,7 +109,7 @@ export function listPublicProjectPages() {
       project.id,
       {
         title: project.title,
-        description: String(project.description).slice(0, 160),
+        description: String(project.description),
       },
       REACT_SOURCE
     )

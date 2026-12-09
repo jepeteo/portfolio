@@ -1,10 +1,11 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from "react"
+import { useRef, useState, type RefObject } from "react"
+import { useIsomorphicLayoutEffect } from "./useIsomorphicLayoutEffect"
 
 /**
- * Adopt the prerendered LCP heading (same DOM node) into the React tree so
- * createRoot does not replace it with a new element and reset LCP timing.
- *
- * On client-side navigations there is no static fallback; render React heading.
+ * Adopt a prerendered LCP heading that lives outside #root.
+ * Full-page prerender puts the heading inside #root and hydrates it, so this
+ * stays a no-op unless an older static shell is present.
+ * On client-side navigations there is no static shell; render the React heading.
  */
 export function useAdoptedLcpHeading(
   headingId: string,
@@ -22,7 +23,7 @@ export function useAdoptedLcpHeading(
     return !staticH1
   })
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (renderReactHeading) return
 
     const slot = slotRef.current

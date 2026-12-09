@@ -1,4 +1,5 @@
 import React from "react"
+import { useIsomorphicLayoutEffect } from "../../hooks/useIsomorphicLayoutEffect"
 import {
   budgetOptions,
   requestTypeOptions,
@@ -37,7 +38,12 @@ const ContactRequestFields: React.FC<ContactRequestFieldsProps> = ({
   onBudgetChange,
   onWebsiteUrlChange,
 }) => {
-  const [isOpen, setIsOpen] = React.useState(defaultOpen)
+  // Start closed so /contact?type=… hydrates against the param-free HTML,
+  // then open before paint when the URL asked for the extra fields.
+  const [isOpen, setIsOpen] = React.useState(false)
+  useIsomorphicLayoutEffect(() => {
+    if (defaultOpen) setIsOpen(true)
+  }, [defaultOpen])
 
   return (
     <div className="space-y-6">

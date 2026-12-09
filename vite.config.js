@@ -4,9 +4,40 @@ import path from "path"
 import { previewNotFoundPlugin } from "./vite.previewNotFound.js"
 import { contactApiPlugin } from "./vite.contactApi.js"
 
+const assetFileNames = (assetInfo) => {
+  if (assetInfo.name?.endsWith(".css")) {
+    return "assets/css/[name]-[hash].css"
+  }
+  if (assetInfo.name?.match(/\.(png|jpe?g|svg|gif|tiff|bmp|ico)$/i)) {
+    return "assets/images/[name]-[hash][extname]"
+  }
+  if (assetInfo.name?.match(/\.(woff2?|eot|ttf|otf)$/i)) {
+    return "assets/fonts/[name]-[hash][extname]"
+  }
+  return "assets/[name]-[hash][extname]"
+}
+
+// CSS imports are client-only. The SSR bundle runs in Node and must not
+// try to load stylesheets.
+const stubCssForSsr = {
+  name: "stub-css-for-ssr",
+  enforce: "pre",
+  resolveId(id) {
+    if (id.endsWith(".css") || id.includes(".css?")) return "\0ssr-css:" + id
+  },
+  load(id) {
+    if (id.startsWith("\0ssr-css:")) return "export default {}"
+  },
+}
+
 // https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react(), previewNotFoundPlugin(), contactApiPlugin()],
+export default defineConfig(({ isSsrBuild }) => ({
+  plugins: [
+    react(),
+    isSsrBuild ? stubCssForSsr : null,
+    isSsrBuild ? null : previewNotFoundPlugin(),
+    isSsrBuild ? null : contactApiPlugin(),
+  ].filter(Boolean),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -30,9 +61,18 @@ export default defineConfig({
     target: 'es2020',
     cssCodeSplit: true,
     sourcemap: false, // Disable sourcemaps in production for smaller bundles
-    minify: 'esbuild',
+    minify: isSsrBuild ? false : "esbuild",
     rollupOptions: {
-      output: {
+      ...(isSsrBuild
+        ? { input: path.resolve(__dirname, "src/entry-server.tsx") }
+        : {}),
+      output: isSsrBuild
+        ? {
+            entryFileNames: "entry-server.js",
+            chunkFileNames: "chunks/[name]-[hash].js",
+            assetFileNames,
+          }
+        : {
         // Keep react/jsx-runtime in react-vendor. Listing only package names in
         // manualChunks can park jsx-runtime inside framer-motion, which forces
         // every route to download motion before the app can render.
@@ -77,18 +117,7 @@ export default defineConfig({
           }
           return 'assets/[name]-[hash].js'
         },
-        assetFileNames: (assetInfo) => {
-          if (assetInfo.name?.endsWith('.css')) {
-            return 'assets/css/[name]-[hash].css'
-          }
-          if (assetInfo.name?.match(/\.(png|jpe?g|svg|gif|tiff|bmp|ico)$/i)) {
-            return 'assets/images/[name]-[hash][extname]'
-          }
-          if (assetInfo.name?.match(/\.(woff2?|eot|ttf|otf)$/i)) {
-            return 'assets/fonts/[name]-[hash][extname]'
-          }
-          return 'assets/[name]-[hash][extname]'
-        },
+        assetFileNames,
       },
       // Don't externalize anything - keep everything bundled
       external: [],
@@ -96,6 +125,12 @@ export default defineConfig({
     // Performance optimizations
     chunkSizeWarningLimit: 600, // Surface chunks larger than ~600KB (don't hide bloat)
     assetsInlineLimit: 4096, // Inline assets smaller than 4KB
+    outDir: isSsrBuild ? "dist/server" : "dist",
+    emptyOutDir: true,
+  },
+  ssr: {
+    // Bundle dependencies so the prerender step can import one Node file.
+    noExternal: true,
   },
   // Enhanced development server
   server: {
@@ -150,4 +185,4 @@ export default defineConfig({
     setupFiles: "./src/test/setup.ts",
     include: ["src/**/*.test.{ts,tsx}"],
   },
-})
+}))

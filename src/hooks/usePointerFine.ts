@@ -1,17 +1,16 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
+import { useIsomorphicLayoutEffect } from "./useIsomorphicLayoutEffect"
 
 /**
  * True when the primary input is a fine pointer (mouse/trackpad).
  * Use to gate hover-only effects like 3D tilt on desktop.
  */
 export function usePointerFine(): boolean {
-  const [hasFinePointer, setHasFinePointer] = useState(() => {
-    if (typeof window === "undefined") return false
-    return window.matchMedia("(pointer: fine)").matches
-  })
+  const [hasFinePointer, setHasFinePointer] = useState(false)
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const mediaQuery = window.matchMedia("(pointer: fine)")
+    setHasFinePointer(mediaQuery.matches)
 
     const handleChange = (event: MediaQueryListEvent) => {
       setHasFinePointer(event.matches)

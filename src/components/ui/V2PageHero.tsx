@@ -1,6 +1,7 @@
 import React from "react"
 import { useAdoptedLcpHeading } from "../../hooks/useAdoptedLcpHeading"
-import { useLayoutEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
+import { useIsomorphicLayoutEffect } from "../../hooks/useIsomorphicLayoutEffect"
 
 type V2PageHeroProps = {
   id: string
@@ -42,7 +43,7 @@ const V2PageHero: React.FC<V2PageHeroProps> = ({
     return !document.getElementById("lcp-static-subtitle")
   })
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (renderReactSubtitle) return
     const slot = subtitleSlotRef.current
     const staticSubtitle = document.getElementById("lcp-static-subtitle")

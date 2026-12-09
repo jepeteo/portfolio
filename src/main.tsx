@@ -74,10 +74,23 @@ function AppWithDeferredAnalytics() {
   return <App />
 }
 
-ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+const rootEl = document.getElementById("root")
+if (!rootEl) {
+  throw new Error("Root element #root not found")
+}
+
+const app = (
   <React.StrictMode>
     <BrowserRouter>
       <AppWithDeferredAnalytics />
     </BrowserRouter>
   </React.StrictMode>
 )
+
+// Production HTML is prerendered into #root. Hydrate it so the first paint
+// keeps that content. Dev and any empty shell still mount with createRoot.
+if (rootEl.hasChildNodes()) {
+  ReactDOM.hydrateRoot(rootEl, app)
+} else {
+  ReactDOM.createRoot(rootEl).render(app)
+}

@@ -39,7 +39,9 @@ const CaseStudyMedia: React.FC<CaseStudyMediaProps> = ({
           height={720}
           loading={eager ? "eager" : "lazy"}
           decoding={eager ? "sync" : "async"}
-          fetchPriority={eager ? "high" : "auto"}
+          {...({
+            fetchpriority: eager ? "high" : "auto",
+          } as React.ImgHTMLAttributes<HTMLImageElement>)}
           className="h-full w-full object-cover object-top"
           onError={() => setFailed(true)}
         />

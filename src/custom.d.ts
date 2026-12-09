@@ -12,6 +12,19 @@ declare module "*.webp" {
   export default content
 }
 
+declare module "node:stream" {
+  export class Writable {
+    constructor(opts?: {
+      write?: (
+        chunk: Uint8Array | string,
+        encoding: string,
+        callback: () => void
+      ) => void
+      final?: (callback: () => void) => void
+    })
+  }
+}
+
 declare const process: {
   env: {
     NODE_ENV?: "development" | "production" | "test"

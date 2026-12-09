@@ -5,6 +5,7 @@ import React, {
   useState,
   ReactNode,
 } from "react"
+import { useIsomorphicLayoutEffect } from "../hooks/useIsomorphicLayoutEffect"
 
 type Theme = "light" | "dark"
 
@@ -20,40 +21,49 @@ interface ThemeProviderProps {
   children: ReactNode
 }
 
+const applyDocumentTheme = (next: Theme) => {
+  document.documentElement.classList.toggle("dark", next === "dark")
+}
+
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const savedTheme = localStorage.getItem("theme") as Theme
-    if (savedTheme && (savedTheme === "light" || savedTheme === "dark")) {
-      return savedTheme
-    }
-    if (
-      window.matchMedia &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches
-    ) {
-      return "dark"
+  // First render is always dark so the prerendered HTML matches hydration.
+  // A saved preference is applied in layout, before the browser paints.
+  const [theme, setTheme] = useState<Theme>("dark")
+
+  useIsomorphicLayoutEffect(() => {
+    let next: Theme = "dark"
+    try {
+      const savedTheme = localStorage.getItem("theme")
+      if (savedTheme === "light" || savedTheme === "dark") {
+        next = savedTheme
+      } else {
+        localStorage.setItem("theme", "dark")
+      }
+    } catch {
+      // Storage can be blocked. Keep the default theme.
     }
+    applyDocumentTheme(next)
+    setTheme(next)
+  }, [])
 
-    return "dark" // Default theme
-  })
-
-  useEffect(() => {
-    const root = document.documentElement
-
-    if (theme === "dark") {
-      root.classList.add("dark")
-    } else {
-      root.classList.remove("dark")
-    }
-
-    localStorage.setItem("theme", theme)
+  useIsomorphicLayoutEffect(() => {
+    applyDocumentTheme(theme)
   }, [theme])
+
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
 
     const handleChange = (e: MediaQueryListEvent) => {
-      const savedTheme = localStorage.getItem("theme")
+      let savedTheme: string | null = null
+      try {
+        savedTheme = localStorage.getItem("theme")
+      } catch {
+        savedTheme = "dark"
+      }
       if (!savedTheme) {
-        setTheme(e.matches ? "dark" : "light")
+        const next = e.matches ? "dark" : "light"
+        applyDocumentTheme(next)
+        setTheme(next)
       }
     }
 
@@ -62,7 +72,16 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   }, [])
 
   const toggleTheme = () => {
-    setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"))
+    setTheme((prevTheme) => {
+      const next = prevTheme === "light" ? "dark" : "light"
+      try {
+        localStorage.setItem("theme", next)
+      } catch {
+        // Ignore storage failures. The in-memory theme still updates.
+      }
+      applyDocumentTheme(next)
+      return next
+    })
   }
 
   const value: ThemeContextType = {

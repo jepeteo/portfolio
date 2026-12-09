@@ -1,12 +1,13 @@
-// Lightweight static prerender for known SPA routes + real HTTP 404 page.
+// Static prerender for known routes, archive project pages, and the 404 page.
 //
-// After `vite build`, writes per-route index.html files and dist/404.html.
-// Valid archive project slugs also get shells so Vercel can drop the SPA
-// catch-all rewrite and return a genuine 404 for unknown URLs.
+// Vite's client build emits the SPA shell. A second SSR build renders the
+// same React tree for each URL, and this script writes that markup into
+// <div id="root"> along with the route's head metadata. The browser hydrates
+// it, so crawlers and users start from the same content.
 
 import fs from "node:fs"
 import path from "node:path"
-import { fileURLToPath } from "node:url"
+import { pathToFileURL, fileURLToPath } from "node:url"
 import {
   routeMeta,
   prerenderRoutes,
@@ -17,14 +18,17 @@ import {
   TWITTER_SITE,
   SITE_URL,
   SITE_NAME,
+  INDEXABLE_ROBOTS,
   buildRouteJsonLd,
   buildProjectPageJsonLd,
 } from "../src/config/routeMeta.js"
+import { projectPageMetaDescription } from "../src/content/projectMetaDescription.js"
 import { listPublicProjectPages } from "./listPublicProjectPages.mjs"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const distDir = path.resolve(__dirname, "..", "dist")
 const templatePath = path.join(distDir, "index.html")
+const serverEntry = path.join(distDir, "server", "entry-server.js")
 
 function escapeAttr(value) {
   return String(value)
@@ -82,14 +86,17 @@ function injectJsonLd(html, graph) {
   return html.replace(/<\/head>/, `${script}\n  </head>`)
 }
 
-function injectCrawlableBody(html, crawlableHtml) {
-  if (!crawlableHtml) return html
-  // Keep crawlable LCP content OUTSIDE #root so createRoot does not destroy the
-  // heading node on mount. React adopts the same <h1> via useAdoptedLcpHeading.
-  return html.replace(
-    /<div id="root">[\s\S]*?<\/div>(\s*)<\/body>/,
-    `${crawlableHtml}\n    <div id="root"></div>$1</body>`
+function injectAppHtml(html, appHtml) {
+  const next = html.replace(
+    /<div id="root">\s*<\/div>/,
+    `<div id="root">${appHtml}</div>`
   )
+  if (next === html) {
+    throw new Error(
+      'prerender: dist/index.html is missing an empty <div id="root"></div>'
+    )
+  }
+  return next
 }
 
 function applyPageMeta(html, {
@@ -100,8 +107,8 @@ function applyPageMeta(html, {
   ogImage = OG_IMAGE,
   ogImageWidth,
   ogImageHeight,
-  robots = "index, follow",
-  crawlableHtml,
+  robots = INDEXABLE_ROBOTS,
+  appHtml,
   jsonLd,
 }) {
   let next = html
@@ -125,13 +132,14 @@ function applyPageMeta(html, {
   next = replaceMetaName(next, "twitter:image", ogImage)
   next = replaceMetaName(next, "twitter:site", TWITTER_SITE)
   if (jsonLd) next = injectJsonLd(next, jsonLd)
-  next = injectCrawlableBody(next, crawlableHtml)
+  next = injectAppHtml(next, appHtml)
   return next
 }
 
-function buildRouteHtml(template, route) {
+async function buildRouteHtml(template, route, render) {
   const meta = routeMeta[route]
   const canonical = absoluteUrl(meta.canonicalPath)
+  const appHtml = await render(route)
   return applyPageMeta(template, {
     title: meta.title,
     description: meta.description,
@@ -140,44 +148,46 @@ function buildRouteHtml(template, route) {
     ogImage: meta.ogImage || OG_IMAGE,
     ogImageWidth: meta.ogImageWidth,
     ogImageHeight: meta.ogImageHeight,
-    robots: "index, follow",
-    crawlableHtml: meta.crawlableHtml,
+    robots: INDEXABLE_ROBOTS,
+    appHtml,
     jsonLd: buildRouteJsonLd(route),
   })
 }
 
-function buildArchiveProjectHtml(template, project) {
+async function buildArchiveProjectHtml(template, project, render) {
   const pathName = `/projects/${project.slug}`
   if (routeMeta[pathName]) {
-    return buildRouteHtml(template, pathName)
+    return buildRouteHtml(template, pathName, render)
   }
 
   const title = `${project.title} | ${SITE_NAME}`
-  const description =
-    project.description?.trim() ||
-    `${project.title} is listed in Theodoros Mentis's public project archive.`
+  const description = projectPageMetaDescription({
+    slug: project.slug,
+    title: project.title,
+    description: project.description,
+  })
   const canonical = `${SITE_URL}${pathName}`
-  const crawlableHtml = `<article id="static-crawl-fallback"><h1>${escapeText(project.title)}</h1><p>${escapeText(description)}</p></article>`
+  const appHtml = await render(pathName)
 
   return applyPageMeta(template, {
     title,
-    description: description.slice(0, 160),
+    description,
     canonical,
     ogType: "article",
-    crawlableHtml,
+    appHtml,
     jsonLd: buildProjectPageJsonLd({
       name: project.title,
-      description: description.slice(0, 160),
+      description,
       path: pathName,
     }),
   })
 }
 
-function buildNotFoundHtml(template) {
+async function buildNotFoundHtml(template, render) {
   const title = `Page not found | ${SITE_NAME}`
   const description = "The page you requested is not in this portfolio."
   const canonical = `${SITE_URL}/404`
-  const crawlableHtml = `<article id="static-crawl-fallback"><h1>This page is not here.</h1><p>${escapeText(description)}</p><nav aria-label="Primary links"><a href="/">Home</a><a href="/services">Services</a><a href="/contact">Contact</a></nav></article>`
+  const appHtml = await render("/404")
 
   return applyPageMeta(template, {
     title,
@@ -185,7 +195,7 @@ function buildNotFoundHtml(template) {
     canonical,
     ogType: "website",
     robots: "noindex,follow",
-    crawlableHtml,
+    appHtml,
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "WebPage",
@@ -203,14 +213,27 @@ function writeHtml(relativePath, html) {
   return path.relative(distDir, outFile)
 }
 
-function main() {
+async function main() {
   if (!fs.existsSync(templatePath)) {
     console.error(
       `prerender: dist/index.html not found at ${templatePath}. Run \`vite build\` first.`
     )
     process.exit(1)
   }
+  if (!fs.existsSync(serverEntry)) {
+    console.error(
+      `prerender: SSR bundle not found at ${serverEntry}. Run \`vite build --ssr src/entry-server.tsx --outDir dist/server\` first.`
+    )
+    process.exit(1)
+  }
 
+  const originalError = console.error
+  console.error = (...args) => {
+    const text = args.map((arg) => String(arg?.message || arg)).join(" ")
+    if (text.includes("useLayoutEffect does nothing on the server")) return
+    originalError(...args)
+  }
+  const { render } = await import(pathToFileURL(serverEntry).href)
   const template = fs.readFileSync(templatePath, "utf8")
   const written = []
 
@@ -221,7 +244,7 @@ function main() {
       process.exit(1)
     }
 
-    const html = buildRouteHtml(template, route)
+    const html = await buildRouteHtml(template, route, render)
 
     if (route === "/") {
       fs.writeFileSync(templatePath, html, "utf8")
@@ -238,18 +261,22 @@ function main() {
   for (const project of projects) {
     const routePath = `/projects/${project.slug}`
     if (routeMeta[routePath]) continue
-    const html = buildArchiveProjectHtml(template, project)
+    const html = await buildArchiveProjectHtml(template, project, render)
     written.push(
       writeHtml(path.join("projects", project.slug, "index.html"), html)
     )
   }
 
-  written.push(writeHtml("404.html", buildNotFoundHtml(template)))
+  written.push(writeHtml("404.html", await buildNotFoundHtml(template, render)))
 
-  console.log("✅ Prerendered routes:")
-  written.forEach((file) => console.log(` - dist/${file}`))
-  console.log(`✅ Archive project shells: ${projects.length}`)
+  fs.rmSync(path.join(distDir, "server"), { recursive: true, force: true })
+
+  console.log(`✅ Prerendered ${written.length} HTML files with page content`)
+  console.log(`✅ Archive project pages considered: ${projects.length}`)
   console.log("✅ Wrote dist/404.html (noindex,follow)")
 }
 
-main()
+main().catch((error) => {
+  console.error("prerender failed:", error)
+  process.exit(1)
+})

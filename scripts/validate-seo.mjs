@@ -12,6 +12,7 @@ import {
 } from "../src/config/routeMeta.js"
 import { homeFaq } from "../src/content/homeFaq.js"
 import { listPublicProjectPages } from "./listPublicProjectPages.mjs"
+import { collectStaticContentErrors } from "./check-static-content.mjs"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, "..")
@@ -189,8 +190,8 @@ function validatePrerender() {
       errors.push(`prerender: ${route} missing Open Graph title or image`)
     }
 
-    if (meta.crawlableHtml && !/<h1[\s>]/.test(html)) {
-      errors.push(`prerender: ${route} missing crawlable h1`)
+    if (!/<h1[\s>]/.test(html)) {
+      errors.push(`prerender: ${route} missing h1 in the initial HTML`)
     }
 
     if (route === "/") {
@@ -203,11 +204,11 @@ function validatePrerender() {
       if (!html.includes('property="og:site_name" content="Theodoros Mentis"')) {
         errors.push("prerender: home missing og:site_name")
       }
-      if (!html.includes('id="static-crawl-fallback"')) {
-        errors.push("prerender: home missing static-crawl-fallback article")
+      if (html.includes('id="static-crawl-fallback"')) {
+        errors.push("prerender: home should render content in #root, not the sr-only fallback")
       }
-      if (!/<h1[\s>]/.test(html)) {
-        errors.push("prerender: home missing crawlable h1")
+      if (!html.includes("Featured case studies")) {
+        errors.push("prerender: home is missing below-fold case study content")
       }
       if (html.includes('"@type": "FAQPage"')) {
         errors.push("prerender: home should not include FAQPage JSON-LD")
@@ -308,6 +309,7 @@ validateIndexHtmlBaseline()
 validateSitemap()
 validateRobots()
 validatePrerender()
+errors.push(...collectStaticContentErrors())
 
 if (errors.length > 0) {
   console.error("❌ SEO validation failed:\n")

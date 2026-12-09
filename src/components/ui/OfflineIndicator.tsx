@@ -19,10 +19,12 @@ interface OfflineIndicatorProps {
  */
 export function useOnlineStatus() {
   const [isOnline, setIsOnline] = useState(() => {
-    if (typeof navigator !== "undefined") {
-      return navigator.onLine
+    // Node's global navigator has no onLine. Treat that as online so the
+    // prerendered markup matches a browser that is online.
+    if (typeof navigator === "undefined" || typeof navigator.onLine !== "boolean") {
+      return true
     }
-    return true
+    return navigator.onLine
   })
 
   useEffect(() => {

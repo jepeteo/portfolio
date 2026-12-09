@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from "react"
+import { useEffect, useRef } from "react"
+import { useIsomorphicLayoutEffect } from "../../hooks/useIsomorphicLayoutEffect"
 import { useLocation, useNavigationType } from "react-router-dom"
 import {
   hashTargetId,
@@ -19,7 +20,7 @@ const RouteScrollManager: React.FC = () => {
     }
   }, [])
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (previousKey.current !== location.key) {
       positions.current.set(previousKey.current, window.scrollY)
       previousKey.current = location.key
