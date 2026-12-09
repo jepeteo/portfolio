@@ -24,7 +24,7 @@ const CertificationsPreview: React.FC = () => {
           titleId="certificates-preview-heading"
           label="Certifications"
           title={`${total} public certificates.`}
-          copy="A selection from the public archive. Open the full list to search, filter and verify each credential."
+          copy="A selection from the public archive. Open the full list to search and filter it."
         />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {preview.map((cert) => (

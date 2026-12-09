@@ -62,6 +62,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     cssCodeSplit: true,
     sourcemap: false, // Disable sourcemaps in production for smaller bundles
     minify: isSsrBuild ? false : "esbuild",
+    manifest: isSsrBuild ? false : "vite-manifest.json",
     rollupOptions: {
       ...(isSsrBuild
         ? { input: path.resolve(__dirname, "src/entry-server.tsx") }

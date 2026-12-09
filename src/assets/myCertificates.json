@@ -920,7 +920,6 @@
     "issuer": "LinkedIn Learning",
     "issueDate": "2017-04-01",
     "category": "Database Management",
-    "credentialUrl": "http://www.lynda.com//Security-tutorials/Introduction-Ethical-Hacking/455716-2.html",
     "description": "Comprehensive Microsoft Access 2016 training covering database design and management.",
     "skills": [
       "Microsoft Office",
@@ -935,7 +934,6 @@
     "issuer": "Lynda.com",
     "issueDate": "2016-05-01",
     "category": "Security & Compliance",
-    "credentialUrl": "https://www.lynda.com/ViewCertificate/133FB7",
     "description": "Foundational ethical hacking concepts and methodologies for cybersecurity professionals.",
     "skills": [
       "Ethical Hacking",
@@ -950,7 +948,6 @@
     "issuer": "Lynda.com",
     "issueDate": "2016-03-01",
     "category": "CMS Development",
-    "credentialUrl": "http://www.lynda.com/ViewCertificate/41CCC3",
     "description": "WordPress analytics plugins setup, configuration, and optimization for data-driven insights.",
     "skills": [
       "Web Development",
@@ -966,7 +963,6 @@
     "issuer": "Lynda.com",
     "issueDate": "2016-01-01",
     "category": "DevOps & Infrastructure",
-    "credentialUrl": "https://www.lynda.com/ViewCertificate/E1D48F",
     "description": "CentOS Linux server administration including installation, configuration, and management.",
     "skills": [
       "Server Administration",
@@ -982,7 +978,6 @@
     "issuer": "Lynda.com",
     "issueDate": "2015-12-01",
     "category": "Digital Marketing",
-    "credentialUrl": "http://www.lynda.com/ViewCertificate/1CF24B",
     "description": "Google Tag Manager implementation for tracking, analytics, and marketing automation.",
     "skills": [
       "Google Tag Manager",
@@ -998,7 +993,6 @@
     "issuer": "Lynda.com",
     "issueDate": "2015-10-01",
     "category": "Digital Marketing",
-    "credentialUrl": "http://www.lynda.com/ViewCertificate/342209",
     "description": "Search engine optimization strategies for improving website visibility and ranking.",
     "skills": [
       "SEO",
@@ -1014,7 +1008,6 @@
     "issuer": "Lynda.com",
     "issueDate": "2015-09-01",
     "category": "Digital Marketing",
-    "credentialUrl": "http://www.lynda.com/ViewCertificate/F71348",
     "description": "Website analysis techniques and tools for SEO improvement and search ranking optimization.",
     "skills": [
       "SEO",

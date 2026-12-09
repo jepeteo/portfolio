@@ -86,6 +86,84 @@ function injectJsonLd(html, graph) {
   return html.replace(/<\/head>/, `${script}\n  </head>`)
 }
 
+function injectModulePreloads(html, files) {
+  const tags = []
+  for (const file of files) {
+    const href = `/${String(file).replace(/^\//, "")}`
+    if (html.includes(href)) continue
+    tags.push(
+      `    <link rel="modulepreload" crossorigin href="${escapeAttr(href)}">`
+    )
+  }
+  if (tags.length === 0) return html
+  return html.replace("</head>", `${tags.join("\n")}\n  </head>`)
+}
+
+function pageChunkSource(route) {
+  if (route === "/" || route === "/projects/technical-rescue") return null
+  if (route === "/services") return "src/pages/ServicesPage.tsx"
+  if (route === "/services/emergency-website-help") {
+    return "src/pages/EmergencyHelpPage.tsx"
+  }
+  if (route.startsWith("/services/")) return "src/pages/ServiceLandingPage.tsx"
+  if (route === "/projects") return "src/pages/ProjectsPage.tsx"
+  if (route.startsWith("/projects/")) return "src/pages/ProjectDetailPage.tsx"
+  if (route === "/engineering") return "src/pages/EngineeringPage.tsx"
+  if (route === "/experience") return "src/pages/ExperiencePage.tsx"
+  if (route === "/certifications") return "src/pages/CertificationsPage.tsx"
+  if (route === "/about") return "src/pages/AboutPage.tsx"
+  if (route === "/contact") return "src/pages/ContactPage.tsx"
+  if (route === "/privacy") return "src/pages/PrivacyPage.tsx"
+  if (route === "/404") return "src/pages/NotFoundPage.tsx"
+  return null
+}
+
+function manifestKeyFor(manifest, source) {
+  if (!manifest || !source) return null
+  if (manifest[source]) return source
+  return (
+    Object.keys(manifest).find((key) => {
+      const item = manifest[key]
+      return key.endsWith(source) || item?.src === source || item?.src?.endsWith(source)
+    }) || null
+  )
+}
+
+function filesForChunk(manifest, source, seen = new Set(), followDynamic = false) {
+  const key = manifestKeyFor(manifest, source)
+  if (!key || seen.has(key)) return []
+  seen.add(key)
+  const item = manifest[key]
+  if (!item) return []
+  const files = []
+  if (item.file) files.push(item.file)
+  for (const dep of item.imports || []) {
+    files.push(...filesForChunk(manifest, dep, seen, false))
+  }
+  if (followDynamic) {
+    for (const dep of item.dynamicImports || []) {
+      files.push(...filesForChunk(manifest, dep, seen, false))
+    }
+  }
+  return files
+}
+
+function preloadsForRoute(manifest, route) {
+  if (!manifest) return []
+  const sources = [
+    "src/components/ui/Toast.tsx",
+    "src/components/layout/Header.tsx",
+  ]
+  const page = pageChunkSource(route)
+  if (page) sources.push(page)
+  const files = []
+  const seen = new Set()
+  for (const source of sources) {
+    files.push(...filesForChunk(manifest, source, seen, true))
+  }
+  return files
+}
+
 function injectAppHtml(html, appHtml) {
   const next = html.replace(
     /<div id="root">\s*<\/div>/,
@@ -136,11 +214,11 @@ function applyPageMeta(html, {
   return next
 }
 
-async function buildRouteHtml(template, route, render) {
+async function buildRouteHtml(template, route, render, manifest) {
   const meta = routeMeta[route]
   const canonical = absoluteUrl(meta.canonicalPath)
   const appHtml = await render(route)
-  return applyPageMeta(template, {
+  const html = applyPageMeta(template, {
     title: meta.title,
     description: meta.description,
     canonical,
@@ -152,12 +230,13 @@ async function buildRouteHtml(template, route, render) {
     appHtml,
     jsonLd: buildRouteJsonLd(route),
   })
+  return injectModulePreloads(html, preloadsForRoute(manifest, route))
 }
 
-async function buildArchiveProjectHtml(template, project, render) {
+async function buildArchiveProjectHtml(template, project, render, manifest) {
   const pathName = `/projects/${project.slug}`
   if (routeMeta[pathName]) {
-    return buildRouteHtml(template, pathName, render)
+    return buildRouteHtml(template, pathName, render, manifest)
   }
 
   const title = `${project.title} | ${SITE_NAME}`
@@ -169,7 +248,7 @@ async function buildArchiveProjectHtml(template, project, render) {
   const canonical = `${SITE_URL}${pathName}`
   const appHtml = await render(pathName)
 
-  return applyPageMeta(template, {
+  const html = applyPageMeta(template, {
     title,
     description,
     canonical,
@@ -181,15 +260,16 @@ async function buildArchiveProjectHtml(template, project, render) {
       path: pathName,
     }),
   })
+  return injectModulePreloads(html, preloadsForRoute(manifest, pathName))
 }
 
-async function buildNotFoundHtml(template, render) {
+async function buildNotFoundHtml(template, render, manifest) {
   const title = `Page not found | ${SITE_NAME}`
   const description = "The page you requested is not in this portfolio."
   const canonical = `${SITE_URL}/404`
   const appHtml = await render("/404")
 
-  return applyPageMeta(template, {
+  const html = applyPageMeta(template, {
     title,
     description,
     canonical,
@@ -204,6 +284,7 @@ async function buildNotFoundHtml(template, render) {
       url: canonical,
     },
   })
+  return injectModulePreloads(html, preloadsForRoute(manifest, "/404"))
 }
 
 function writeHtml(relativePath, html) {
@@ -235,6 +316,15 @@ async function main() {
   }
   const { render } = await import(pathToFileURL(serverEntry).href)
   const template = fs.readFileSync(templatePath, "utf8")
+  const manifestPath = path.join(distDir, "vite-manifest.json")
+  const manifest = fs.existsSync(manifestPath)
+    ? JSON.parse(fs.readFileSync(manifestPath, "utf8"))
+    : null
+  if (!manifest) {
+    console.warn(
+      "prerender: vite-manifest.json missing; route chunks will not be modulepreloaded"
+    )
+  }
   const written = []
 
   for (const route of prerenderRoutes) {
@@ -244,7 +334,7 @@ async function main() {
       process.exit(1)
     }
 
-    const html = await buildRouteHtml(template, route, render)
+    const html = await buildRouteHtml(template, route, render, manifest)
 
     if (route === "/") {
       fs.writeFileSync(templatePath, html, "utf8")
@@ -261,13 +351,15 @@ async function main() {
   for (const project of projects) {
     const routePath = `/projects/${project.slug}`
     if (routeMeta[routePath]) continue
-    const html = await buildArchiveProjectHtml(template, project, render)
+    const html = await buildArchiveProjectHtml(template, project, render, manifest)
     written.push(
       writeHtml(path.join("projects", project.slug, "index.html"), html)
     )
   }
 
-  written.push(writeHtml("404.html", await buildNotFoundHtml(template, render)))
+  written.push(
+    writeHtml("404.html", await buildNotFoundHtml(template, render, manifest))
+  )
 
   fs.rmSync(path.join(distDir, "server"), { recursive: true, force: true })
 

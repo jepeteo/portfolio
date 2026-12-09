@@ -5,8 +5,10 @@ import HashRedirect from "../system/HashRedirect"
 import { SkipLink } from "../accessibility/SkipLink"
 import RouteScrollManager from "../system/RouteScrollManager"
 import { createLazyComponent } from "../../utils/performanceOptimization"
+import { preloadedLazy } from "../../utils/preloadedLazy"
+import { routeLoaders } from "../../routeChunks"
 
-const Header = lazy(() => import("./Header"))
+const Header = preloadedLazy("header", routeLoaders.header)
 
 const OfflineIndicator = lazy(() =>
   import("../ui/OfflineIndicator").then((m) => ({

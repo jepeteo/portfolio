@@ -90,8 +90,7 @@ const Header: React.FC<HeaderProps> = ({ className }) => {
             <p
               className={cn(
                 typography.body.small,
-                "text-text-muted opacity-80 hidden lg:block",
-
+                "text-[var(--v2-muted)] hidden lg:block",
                 "text-xs lg:text-sm"
               )}
             >

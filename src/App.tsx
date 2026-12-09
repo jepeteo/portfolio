@@ -1,14 +1,14 @@
-import React, { Suspense, lazy } from "react"
+import React, { Suspense } from "react"
 import { Routes, Route, Navigate } from "react-router-dom"
 import ErrorBoundary from "./components/system/ErrorBoundary"
 import Layout from "./components/layout/Layout"
 import HomePage from "./pages/HomePage"
 import { ThemeProvider } from "./context/ThemeContext"
 import { createLazyComponent } from "./utils/performanceOptimization"
+import { preloadedLazy } from "./utils/preloadedLazy"
+import { routeLoaders } from "./routeChunks"
 
-const ToastProvider = lazy(() =>
-  import("./components/ui/Toast").then((m) => ({ default: m.ToastProvider }))
-)
+const ToastProvider = preloadedLazy("toast", routeLoaders.toast)
 
 const VercelIntegrations = createLazyComponent(
   () =>
@@ -18,35 +18,39 @@ const VercelIntegrations = createLazyComponent(
   {}
 )
 
-const lazyPage = (loader: () => Promise<{ default: React.ComponentType }>) =>
-  createLazyComponent(loader, {})
-
-const ServicesPage = lazyPage(() => import("./pages/ServicesPage"))
-const EmergencyHelpPage = lazyPage(() => import("./pages/EmergencyHelpPage"))
-const ServiceLandingPage = lazyPage(() => import("./pages/ServiceLandingPage"))
-const ProjectsPage = lazyPage(() => import("./pages/ProjectsPage"))
-const ProjectDetailPage = lazyPage(() => import("./pages/ProjectDetailPage"))
-const EngineeringPage = lazyPage(() => import("./pages/EngineeringPage"))
-const ExperiencePage = lazyPage(() => import("./pages/ExperiencePage"))
-const CertificationsPage = lazyPage(() => import("./pages/CertificationsPage"))
-const AboutPage = lazyPage(() => import("./pages/AboutPage"))
-const ContactPage = lazyPage(() => import("./pages/ContactPage"))
-const PrivacyPage = lazyPage(() => import("./pages/PrivacyPage"))
-const NotFoundPage = lazyPage(() => import("./pages/NotFoundPage"))
+const ServicesPage = preloadedLazy("services", routeLoaders.services)
+const EmergencyHelpPage = preloadedLazy("emergency", routeLoaders.emergency)
+const ServiceLandingPage = preloadedLazy("service", routeLoaders.service)
+const ProjectsPage = preloadedLazy("projects", routeLoaders.projects)
+const ProjectDetailPage = preloadedLazy("project", routeLoaders.project)
+const EngineeringPage = preloadedLazy("engineering", routeLoaders.engineering)
+const ExperiencePage = preloadedLazy("experience", routeLoaders.experience)
+const CertificationsPage = preloadedLazy(
+  "certifications",
+  routeLoaders.certifications
+)
+const AboutPage = preloadedLazy("about", routeLoaders.about)
+const ContactPage = preloadedLazy("contact", routeLoaders.contact)
+const PrivacyPage = preloadedLazy("privacy", routeLoaders.privacy)
+const NotFoundPage = preloadedLazy("notFound", routeLoaders.notFound)
 
 if (process.env.NODE_ENV === "development") {
   import("./utils/schemaTesting")
 }
 
 const Page: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <Suspense fallback={null}>{children}</Suspense>
+  <Suspense
+    fallback={<div className="min-h-[100svh]" aria-hidden="true" />}
+  >
+    {children}
+  </Suspense>
 )
 
 const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <ThemeProvider>
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="min-h-[100svh]" aria-hidden="true" />}>
           <ToastProvider position="top-right">
             <Routes>
               <Route path="/" element={<Layout />}>
