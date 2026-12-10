@@ -137,12 +137,49 @@ describe("certificate model", () => {
 
     expect(preview).toHaveLength(8)
     expect(previewIds).toEqual(featuredCertificateIds.slice(0, 8))
-    expect(preview.every((cert) => Boolean(cert.credentialUrl))).toBe(true)
+    const withoutPublicProof = [
+      "ethical-hacking-intro",
+      "centos-linux",
+    ]
+    expect(
+      preview
+        .filter((cert) => !withoutPublicProof.includes(cert.id))
+        .every((cert) => Boolean(cert.credentialUrl))
+    ).toBe(true)
+    expect(
+      preview
+        .filter((cert) => withoutPublicProof.includes(cert.id))
+        .every((cert) => !cert.credentialUrl && cert.verified === false)
+    ).toBe(true)
     expect(
       preview.filter((cert) => /project management/i.test(cert.title)).length
     ).toBeLessThanOrEqual(1)
     expect(preview.some((cert) => cert.id.startsWith("unity-"))).toBe(false)
     expect(normalizeCertificates().length).toBeGreaterThanOrEqual(69)
+  })
+
+  it("does not link Lynda certificates that no longer resolve", () => {
+    const retired = [
+      "access-2016-learning",
+      "ethical-hacking-intro",
+      "wordpress-analytics-plugins",
+      "centos-linux",
+      "google-tag-manager",
+      "seo-fundamentals",
+      "seo-website-analysis",
+    ]
+    const certificates = normalizeCertificates()
+    for (const id of retired) {
+      const cert = certificates.find((item) => item.id === id)
+      expect(cert?.title).toBeTruthy()
+      expect(cert?.credentialUrl).toBeUndefined()
+      expect(cert?.verified).toBe(false)
+    }
+    expect(
+      certificates.some((cert) =>
+        String(cert.credentialUrl || "").includes("lynda.com")
+      )
+    ).toBe(false)
   })
 })
 

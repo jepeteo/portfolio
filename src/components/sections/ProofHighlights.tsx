@@ -72,7 +72,7 @@ const ProofHighlights: React.FC = () => {
               to="/certifications"
               className="underline-offset-4 hover:text-[var(--v2-acid)] hover:underline"
             >
-              Verified certificates
+              Certificates
             </Link>
           </li>
         </ul>
