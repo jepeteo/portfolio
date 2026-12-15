@@ -9,7 +9,7 @@ const NotFoundPage: React.FC = () => {
   useEnhancedSEO({
     title: `Page not found | ${site.name}`,
     description: "The page you requested is not in this portfolio.",
-    canonical: `${site.url}/404`,
+    omitCanonical: true,
     robots: "noindex,follow",
   })
 

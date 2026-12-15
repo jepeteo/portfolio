@@ -2,8 +2,17 @@
 import crypto from "node:crypto";
 var CSRF_COOKIE_NAME = "contact_csrf_token";
 var TOKEN_TTL_MS = 30 * 60 * 1e3;
+function csrfSecretMissingInDeployment() {
+  if (process.env.CSRF_SECRET) return false;
+  const vercelEnv = process.env.VERCEL_ENV;
+  return vercelEnv === "production" || vercelEnv === "preview";
+}
 function getSecret() {
-  return process.env.CSRF_SECRET || process.env.PUBLIC_SITE_ORIGIN || "tm-portfolio-contact-csrf-fallback-secret";
+  if (process.env.CSRF_SECRET) return process.env.CSRF_SECRET;
+  if (csrfSecretMissingInDeployment()) {
+    throw new Error("CSRF_SECRET is not set");
+  }
+  return process.env.PUBLIC_SITE_ORIGIN || "tm-portfolio-contact-csrf-fallback-secret";
 }
 function sign(payload) {
   return crypto.createHmac("sha256", getSecret()).update(payload).digest("hex");
@@ -39,7 +48,16 @@ function handler(req, res) {
     res.status(405).json({ error: "Method not allowed" });
     return;
   }
-  const token = createCsrfToken();
+  let token;
+  try {
+    token = createCsrfToken();
+  } catch (error) {
+    console.error(
+      error instanceof Error ? error.message : "CSRF_SECRET is not set"
+    );
+    res.status(500).json({ error: "Contact form is unavailable" });
+    return;
+  }
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Set-Cookie", buildCsrfCookie(token, requestIsHttps(req)));
   res.status(200).json({ csrfToken: token });

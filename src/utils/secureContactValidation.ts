@@ -8,7 +8,7 @@ import {
 const validationPatterns = {
   email:
     /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/,
-  name: /^[a-zA-ZÀ-ÿ\u0100-\u017F\u0180-\u024F\s'.-]{2,50}$/,
+  name: /^[\p{L}\p{M}\s'.-]{2,80}$/u,
   websiteUrl:
     /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/[\w\-._~:/?#[\]@!$&'()*+,;=%]*)?$/i,
 }
@@ -50,20 +50,6 @@ export const validateEmailSecure = (email: string): boolean => {
 
   const cleanEmail = email.replace(/\s/g, "")
 
-  const suspiciousPatterns = [
-    /script/gi,
-    /javascript/gi,
-    /vbscript/gi,
-    /onload/gi,
-    /onerror/gi,
-    /eval\(/gi,
-    /<.*>/gi, // HTML tags
-  ]
-
-  if (suspiciousPatterns.some((pattern) => pattern.test(cleanEmail))) {
-    return false
-  }
-
   return (
     validationPatterns.email.test(cleanEmail) &&
     cleanEmail.length >= 5 &&
@@ -75,22 +61,6 @@ export const validateNameSecure = (name: string): boolean => {
   if (!name || typeof name !== "string") return false
 
   const trimmed = name.trim()
-
-  const suspiciousPatterns = [
-    /script/gi,
-    /javascript/gi,
-    /vbscript/gi,
-    /onload/gi,
-    /onerror/gi,
-    /eval\(/gi,
-    /<.*>/gi, // HTML tags
-    /\{.*\}/gi, // Template literals
-  ]
-
-  if (suspiciousPatterns.some((pattern) => pattern.test(trimmed))) {
-    return false
-  }
-
   return validationPatterns.name.test(trimmed)
 }
 
@@ -99,26 +69,7 @@ export const validateMessageSecure = (message: string): boolean => {
 
   const trimmed = message.trim()
 
-  if (trimmed.length < 10 || trimmed.length > 2000) return false
-
-  const suspiciousPatterns = [
-    /script/gi,
-    /javascript/gi,
-    /vbscript/gi,
-    /onload/gi,
-    /onerror/gi,
-    /eval\(/gi,
-    /<script.*?>/gi,
-    /<iframe.*?>/gi,
-    /<object.*?>/gi,
-    /<embed.*?>/gi,
-  ]
-
-  if (suspiciousPatterns.some((pattern) => pattern.test(trimmed))) {
-    return false
-  }
-
-  return true
+  return trimmed.length >= 10 && trimmed.length <= 2000
 }
 
 export const validateSubjectSecure = (subject: string): boolean => {
@@ -126,23 +77,7 @@ export const validateSubjectSecure = (subject: string): boolean => {
 
   const trimmed = subject.trim()
 
-  if (trimmed.length < 3 || trimmed.length > 100) return false
-
-  const suspiciousPatterns = [
-    /script/gi,
-    /javascript/gi,
-    /vbscript/gi,
-    /onload/gi,
-    /onerror/gi,
-    /eval\(/gi,
-    /<.*>/gi, // HTML tags
-  ]
-
-  if (suspiciousPatterns.some((pattern) => pattern.test(trimmed))) {
-    return false
-  }
-
-  return true
+  return trimmed.length >= 3 && trimmed.length <= 100
 }
 
 export const validateWebsiteUrlOptional = (url: string): boolean => {
@@ -170,9 +105,11 @@ export const sanitizeContactFormData = (
       ? data.urgency
       : undefined
   const budget =
-    data.budget && allowedBudget.has(data.budget as never)
-      ? data.budget
-      : undefined
+    requestType === "engineering-contract"
+      ? undefined
+      : data.budget && allowedBudget.has(data.budget as never)
+        ? data.budget
+        : undefined
 
   return {
     name: sanitizeInput(data.name),
@@ -300,7 +237,8 @@ export const validateContactFormSecure = (
   }
 
   if (!validateNameSecure(data.name)) {
-    errors.name = "Please enter a valid name (2-50 characters, letters only)"
+    errors.name =
+      "Please enter a valid name (2-80 characters: letters, spaces, apostrophes, or hyphens)"
   }
 
   if (!validateEmailSecure(data.email)) {

@@ -84,12 +84,17 @@ const keyRoutes = [
   {
     route: "/contact",
     minWords: 120,
-    phrases: ["Name, email, and what you need."],
+    phrases: ["Discuss a contract, or tell me what broke."],
   },
   {
     route: "/privacy",
     minWords: 150,
-    phrases: ["Draft for the site owner to review."],
+    phrases: ["What this site stores when you write in"],
+  },
+  {
+    route: "/impressum",
+    minWords: 80,
+    phrases: ["Company number 15856187"],
   },
 ]
 

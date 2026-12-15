@@ -21,7 +21,16 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
     return
   }
 
-  const token = createCsrfToken()
+  let token: string
+  try {
+    token = createCsrfToken()
+  } catch (error) {
+    console.error(
+      error instanceof Error ? error.message : "CSRF_SECRET is not set"
+    )
+    res.status(500).json({ error: "Contact form is unavailable" })
+    return
+  }
 
   res.setHeader("Cache-Control", "no-store")
   res.setHeader("Set-Cookie", buildCsrfCookie(token, requestIsHttps(req)))

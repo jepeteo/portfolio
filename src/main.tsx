@@ -30,6 +30,9 @@ const DeferredPostHogProvider = React.lazy(() =>
           api_host: posthogHost,
           capture_pageview: false,
           disable_session_recording: true,
+          persistence: "memory",
+          disable_persistence: true,
+          person_profiles: "identified_only",
           loaded: () => {
             // Production-only path; no console noise in local/dev.
           },

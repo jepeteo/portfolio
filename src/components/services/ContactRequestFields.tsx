@@ -141,26 +141,28 @@ const ContactRequestFields: React.FC<ContactRequestFieldsProps> = ({
           </div>
         </div>
 
-        <div>
-          <label htmlFor="budget" className={labelClass}>
-            Budget range
-          </label>
-          <select
-            id="budget"
-            name="budget"
-            value={budget}
-            onChange={(e) => onBudgetChange(e.target.value)}
-            disabled={disabled}
-            className={selectClass}
-          >
-            <option value="">Select budget (optional)</option>
-            {budgetOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        {requestType !== "engineering-contract" ? (
+          <div>
+            <label htmlFor="budget" className={labelClass}>
+              Budget range
+            </label>
+            <select
+              id="budget"
+              name="budget"
+              value={budget}
+              onChange={(e) => onBudgetChange(e.target.value)}
+              disabled={disabled}
+              className={selectClass}
+            >
+              <option value="">Select budget (optional)</option>
+              {budgetOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
         </div>
       </details>
     </div>

@@ -6,12 +6,14 @@ test("homepage is a decision page with dual-audience CTAs", async ({ page }) => 
   await expect(page.locator("h1")).toContainText(/reliable digital systems/i)
   const hero = page.locator("#top")
   await expect(
+    hero.getByRole("link", { name: /discuss an engineering contract/i })
+  ).toHaveAttribute("href", "/contact?type=engineering-contract")
+  await expect(
+    hero.getByRole("link", { name: /view selected work/i })
+  ).toHaveAttribute("href", "/projects")
+  await expect(
     hero.getByRole("link", { name: /i need help with a website/i })
   ).toHaveAttribute("href", "/contact")
-  await expect(
-    hero.getByRole("link", { name: /see selected projects/i })
-  ).toHaveAttribute("href", "/projects")
-  await expect(hero.getByRole("link", { name: /^contact$/i })).toBeVisible()
   await expect(page.locator("#faq")).toHaveCount(0)
   await expect(page.locator("form")).toHaveCount(0)
 })

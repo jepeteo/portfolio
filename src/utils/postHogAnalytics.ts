@@ -1,3 +1,5 @@
+import { pathOnly } from "./safePath"
+
 // PostHog instance type is dynamic from the posthog-js library
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let posthogInstance: any = null
@@ -38,7 +40,7 @@ class PostHogAnalytics {
     }
 
     posthogInstance.capture("$pageview", {
-      $current_url: path || window.location.href,
+      $current_url: pathOnly(path || window.location.pathname),
       timestamp: Date.now(),
       ...additionalProperties,
     })
@@ -51,7 +53,7 @@ class PostHogAnalytics {
 
     posthogInstance.capture(eventName, {
       timestamp: Date.now(),
-      url: window.location.href,
+      url: window.location.pathname,
       ...properties,
     })
   }
@@ -75,7 +77,7 @@ class PostHogAnalytics {
     this.trackEvent("error_occurred", {
       error_message: errorData.message,
       error_stack: errorData.stack,
-      error_url: errorData.url || window.location.href,
+      error_url: pathOnly(errorData.url || window.location.pathname),
       error_line: errorData.lineNumber,
       error_column: errorData.columnNumber,
       user_agent: errorData.userAgent || navigator.userAgent,
@@ -95,7 +97,7 @@ class PostHogAnalytics {
       metric_name: metricName,
       metric_value: value,
       metric_unit: unit || "ms",
-      url: window.location.href,
+      url: window.location.pathname,
     })
   }
 
@@ -107,7 +109,7 @@ class PostHogAnalytics {
     this.trackEvent("user_flow_step", {
       flow_step: flowStep,
       timestamp: Date.now(),
-      url: window.location.href,
+      url: window.location.pathname,
       ...additionalData,
     })
   }

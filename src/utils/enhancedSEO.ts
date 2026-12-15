@@ -15,6 +15,7 @@ export interface EnhancedSEOConfig {
   description?: string
   keywords?: string[]
   canonical?: string
+  omitCanonical?: boolean
 
   ogTitle?: string
   ogDescription?: string
@@ -109,7 +110,9 @@ class SEOManager {
       })
     }
 
-    if (config.canonical) {
+    if (config.omitCanonical) {
+      this.removeCanonical()
+    } else if (config.canonical) {
       this.setCanonical(config.canonical)
     }
 
@@ -170,6 +173,13 @@ class SEOManager {
     }
     link.href = href
     this.linkTags.set("canonical", link)
+  }
+
+  private removeCanonical(): void {
+    document
+      .querySelectorAll('link[rel="canonical"]')
+      .forEach((node) => node.remove())
+    this.linkTags.delete("canonical")
   }
 
   private setLinkTag(

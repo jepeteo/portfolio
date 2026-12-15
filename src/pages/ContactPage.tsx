@@ -2,6 +2,7 @@ import React from "react"
 import V2PageHero from "../components/ui/V2PageHero"
 import Contact from "../components/sections/Contact"
 import { useRoutePageMeta } from "../hooks/useRoutePageMeta"
+import { RESPONSE_COPY } from "../config/publicClaims.js"
 
 const ContactPage: React.FC = () => {
   useRoutePageMeta("/contact")
@@ -11,8 +12,8 @@ const ContactPage: React.FC = () => {
       <V2PageHero
         id="contact-hero"
         eyebrow="Contact"
-        title="Name, email, and what you need."
-        subtitle="A website URL helps for fixes, DNS, and SEO. Optional selectors stay collapsed until you need them."
+        title="Discuss a contract, or tell me what broke."
+        subtitle={RESPONSE_COPY}
         compact
       />
       <Contact />

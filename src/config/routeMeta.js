@@ -357,6 +357,13 @@ export const routeMeta = {
     ogType: "profile",
     jsonLd: [
       faqPageSchema(),
+      {
+        "@type": "ProfilePage",
+        "@id": `${SITE_URL}/about#profile`,
+        url: `${SITE_URL}/about`,
+        name: "About Theodoros Mentis",
+        mainEntity: personRef,
+      },
       breadcrumb([
         { name: "Home", path: "/" },
         { name: "About", path: "/about" },
@@ -386,7 +393,7 @@ export const routeMeta = {
   "/privacy": {
     title: "Privacy Notice | Theodoros Mentis",
     description:
-      "Draft notice for contact details, Resend, Turnstile, PostHog EU, and Vercel Analytics. Not legal advice.",
+      "How this site handles contact enquiries, a short-lived form cookie, and cookieless analytics.",
     canonicalPath: "/privacy",
     ogType: "website",
     jsonLd: [
@@ -396,11 +403,32 @@ export const routeMeta = {
         url: `${SITE_URL}/privacy`,
         name: "Privacy notice",
         description:
-          "Draft notice for contact details, Resend, Turnstile, PostHog EU, and Vercel Analytics. Not legal advice.",
+          "How this site handles contact enquiries, a short-lived form cookie, and cookieless analytics.",
       },
       breadcrumb([
         { name: "Home", path: "/" },
         { name: "Privacy notice", path: "/privacy" },
+      ]),
+    ],
+  },
+  "/impressum": {
+    title: "Impressum | Theodoros Mentis",
+    description:
+      "Legal notice for MTX Studio Ltd and Theodoros Mentis, including the company address and contact email.",
+    canonicalPath: "/impressum",
+    ogType: "website",
+    jsonLd: [
+      {
+        "@type": "WebPage",
+        "@id": `${SITE_URL}/impressum#page`,
+        url: `${SITE_URL}/impressum`,
+        name: "Impressum",
+        description:
+          "Legal notice for MTX Studio Ltd and Theodoros Mentis, including the company address and contact email.",
+      },
+      breadcrumb([
+        { name: "Home", path: "/" },
+        { name: "Impressum", path: "/impressum" },
       ]),
     ],
   },

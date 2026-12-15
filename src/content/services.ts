@@ -628,6 +628,10 @@ export const getFastHelpServices = (): ServiceItem[] =>
     .filter((service): service is ServiceItem => service !== undefined)
 
 export const requestTypeOptions = [
+  {
+    value: "engineering-contract",
+    label: "Engineering contract / job enquiry",
+  },
   { value: "wordpress-emergency", label: "WordPress emergency" },
   { value: "woocommerce-issue", label: "WooCommerce issue" },
   { value: "email-dns-problem", label: "Email/DNS problem" },

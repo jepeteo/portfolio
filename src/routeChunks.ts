@@ -21,6 +21,7 @@ export const routeLoaders: Record<string, Loader> = {
   about: () => import("./pages/AboutPage"),
   contact: () => import("./pages/ContactPage"),
   privacy: () => import("./pages/PrivacyPage"),
+  impressum: () => import("./pages/ImpressumPage"),
   notFound: () => import("./pages/NotFoundPage"),
 }
 
@@ -50,6 +51,7 @@ export function initialChunkKeys(pathname: string): RouteChunkKey[] {
   else if (path === "/about") keys.push("about")
   else if (path === "/contact") keys.push("contact")
   else if (path === "/privacy") keys.push("privacy")
+  else if (path === "/impressum") keys.push("impressum")
   else keys.push("notFound")
 
   return keys
