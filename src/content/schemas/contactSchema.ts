@@ -22,10 +22,6 @@ export const generateContactSchema = () => ({
     },
   ],
   sameAs: [site.social.github, site.social.linkedin],
-  worksFor: {
-    "@type": "Organization",
-    name: "Freelance Web Development",
-  },
 })
 
 export const generateContactPageSchema = () => ({

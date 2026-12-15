@@ -12,9 +12,12 @@ describe("projectPageMetaDescription", () => {
         slug: "mtx-clinic-app",
         title: "MTX Clinic App",
         description: "A different sentence.",
-        routeDescription: "Private Next.js clinic operations application.",
+        routeDescription:
+          "Staff-only multi-tenant clinic management platform in pre-launch.",
       })
-    ).toBe("Private Next.js clinic operations application.")
+    ).toBe(
+      "Staff-only multi-tenant clinic management platform in pre-launch."
+    )
   })
 
   it("uses the public Jepeteo line instead of the raw archive blurb", () => {
@@ -22,12 +25,11 @@ describe("projectPageMetaDescription", () => {
       slug: "jepeteo",
       title: "Jepeteo",
       description:
-        "Features 24/7 availability, security monitoring, and 20+ years experience serving 1000+ satisfied clients.",
+        "Remote IT support, web development, and digital consulting across Greece.",
     })
 
     expect(description).toBe(JEPEEO_PUBLIC_DESCRIPTION)
-    expect(description.toLowerCase()).not.toContain("24/7")
-    expect(description.toLowerCase()).not.toContain("1000+")
+    expect(description).not.toMatch(/24\/7|2-hour|1000\+|20\+ years|guarantee/i)
   })
 
   it("truncates long archive descriptions on a word boundary", () => {

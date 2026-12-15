@@ -9,8 +9,10 @@ const ProofHighlights: React.FC = () => {
   const certTotal = certificateStats().total
   const stats = [
     { value: site.stats.yearsExperienceLabel, label: "Years experience" },
-    { value: site.stats.projectCountLabel, label: "Projects delivered" },
-    { value: site.stats.clientCountLabel, label: "Clients served" },
+    {
+      value: site.stats.projectCountLabel,
+      label: "Websites built or maintained",
+    },
     { value: String(certTotal), label: "Public certificates" },
   ]
 
@@ -25,10 +27,10 @@ const ProofHighlights: React.FC = () => {
           titleId="proof-heading"
           label="Proof"
           title="Full-stack range, one owner."
-          copy="Frontend, WordPress, hosting, DNS, email and technical SEO in one practical workflow. Berlin-based, remote across Europe."
+          copy={`Frontend, WordPress, hosting, DNS, email and technical SEO in one practical workflow. ${site.workMode}.`}
         />
 
-        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {stats.map((stat) => (
             <div
               key={stat.label}

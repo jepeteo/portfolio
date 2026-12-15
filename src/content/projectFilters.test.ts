@@ -40,11 +40,18 @@ describe("project filters", () => {
     )
   })
 
-  it("keeps Jepeteo in the archive without featuring the 1000+ clients claim", () => {
+  it("keeps Jepeteo in the archive without a client-count claim", () => {
     const jepeteo = projects.find((project) => project.id === "jepeteo")
     expect(jepeteo).toBeDefined()
     expect(jepeteo?.featured).toBe(false)
-    expect(jepeteo?.description.toLowerCase()).not.toContain("1000+")
+    expect(jepeteo?.description).not.toMatch(/24\/7|1000\+|20\+ years/i)
+  })
+
+  it("labels MTX Studio as the owner's company, not a client", () => {
+    const mtx = projects.find((project) => project.id === "mtx-studio")
+    expect(mtx?.ownership).toBe("own-company")
+    expect(mtx?.description).toContain("Co-founder and Technical Director")
+    expect(mtx?.description).not.toMatch(/24\/7|2-hour|guarantee/i)
   })
 
   it("maps legacy project tabs to taxonomy query params", () => {

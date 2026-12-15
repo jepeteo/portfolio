@@ -5,11 +5,11 @@ Site: https://www.theodorosmentis.com
 Twitter: @jepeteo
 GitHub: github.com/jepeteo
 LinkedIn: www.linkedin.com/in/thmentis/
-Location: Berlin, Germany
+Location: Berlin, remote across Europe
 From: Greece
 
 /* SITE */
-Last update: 2026/11/24
+Last update: 2026/12/15
 Standards: HTML5, CSS3, ES2020+
 Language: English
 Doctype: HTML5
@@ -17,7 +17,6 @@ IDE: Visual Studio Code
 Technologies: React 18, TypeScript, Vite 7, Tailwind CSS 4, Framer Motion
 Analytics: Vercel Analytics, PostHog
 Hosting: Vercel
-Performance: Lighthouse 95+, Core Web Vitals optimized
 
 /* THANKS */
 React Team

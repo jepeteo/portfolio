@@ -22,7 +22,7 @@
   {
     "id": "jepeteo",
     "title": "Jepeteo - Remote IT Support & Tech Services",
-    "description": "Professional remote IT support business providing technical assistance, web development, and digital consulting across Greece. Features 24/7 availability, secure encrypted connections, subscription packages, and multilingual support. 20+ years experience serving 1000+ satisfied clients.",
+    "description": "Remote IT support, web development, and digital consulting across Greece, with secure connections, subscription packages, and multilingual support.",
     "image": "/src/assets/images/jepeteo-preview.jpg",
     "technologies": [
       "Next.js",

@@ -30,6 +30,10 @@ describe("featured case studies", () => {
 
     expect(mtx?.confidential).toBe(true)
     expect(mtx?.url).toBeUndefined()
+    expect(mtx?.outcome).toBeUndefined()
+    expect(mtx?.status).toContain("Pre-launch")
+    expect(JSON.stringify(mtx).toLowerCase()).not.toContain("production")
+    expect(JSON.stringify(mtx).toLowerCase()).not.toContain("patient")
     expect(stoney?.url).toContain("stoneyholidaylets")
     expect(stoney?.imageSlug).toBeTruthy()
     expect(featuredCaseStudies[0]?.id).toBe("stoney-holiday-lets")

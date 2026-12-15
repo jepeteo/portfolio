@@ -9,7 +9,7 @@ import { site } from "../../config/site"
 
 const signals: { label: string; value: string }[] = [
   { label: "Experience", value: `${site.stats.yearsExperienceLabel} yrs` },
-  { label: "Mode", value: "Remote" },
+  { label: "Where", value: site.location.city },
   { label: "Best for", value: "Fixes" },
   { label: "Approach", value: "Clear" },
 ]
@@ -147,7 +147,7 @@ const Hero: React.FC = memo(() => {
                 {site.availability}
               </li>
               <li className="inline-flex items-center rounded-full border border-[var(--v2-line)] bg-[var(--v2-panel)] px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--v2-muted)]">
-                Berlin · {site.workMode}
+                {site.workMode}
               </li>
               <li className="inline-flex items-center rounded-full border border-[var(--v2-line)] bg-[var(--v2-panel)] px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--v2-muted)]">
                 WordPress · Woo · React · DNS
@@ -165,9 +165,8 @@ const Hero: React.FC = memo(() => {
             ) : null}
 
             <p className="mt-5 max-w-xl text-lg text-[var(--v2-muted)] md:mt-7 md:text-xl">
-              {site.title} with {site.stats.yearsExperienceLabel} years across
-              WordPress, WooCommerce, React, infrastructure and automation.
-              Now expanding into fintech.
+              {site.title}. {site.yearsSentence} WordPress, WooCommerce,
+              React, infrastructure and automation. Now expanding into fintech.
             </p>
 
             <div className="mt-6 flex flex-col gap-3 md:mt-8 md:flex-row md:flex-nowrap">

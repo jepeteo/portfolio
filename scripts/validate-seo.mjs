@@ -232,7 +232,7 @@ function validatePrerender() {
       if (!html.includes('"@type": "SoftwareApplication"')) {
         errors.push("prerender: MTX missing SoftwareApplication JSON-LD")
       }
-      if (!html.includes("Private Next.js clinic operations application")) {
+      if (!html.includes("currently in pre-launch (launch readiness)")) {
         errors.push("prerender: MTX missing authored description")
       }
       if (!html.includes(OG_IMAGE)) {

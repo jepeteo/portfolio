@@ -16,7 +16,7 @@ const ExperiencePage: React.FC = () => {
         id="experience-hero"
         eyebrow="Experience"
         title="Employment and freelance, in parallel."
-        subtitle={`${site.stats.yearsExperienceLabel} years across ${site.stats.projectCountLabel} projects and ${site.stats.clientCountLabel} clients. ${freelanceOverlapNote}`}
+        subtitle={`${site.yearsSentence} ${site.stats.projectCountPhrase}. ${freelanceOverlapNote}`}
       >
         <a
           href={site.cvPath}

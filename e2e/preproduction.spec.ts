@@ -134,7 +134,7 @@ test("contact required fields and certification year label are honest", async ({
 test("case studies stay evidence-honest", async ({ page }) => {
   await page.goto("/projects/mtx-clinic-app")
   await expect(
-    page.getByText(/screens and live url are not public/i).first()
+    page.getByText(/screens and the live url are not public/i).first()
   ).toBeVisible()
 
   await page.goto("/projects/stoney-holiday-lets")

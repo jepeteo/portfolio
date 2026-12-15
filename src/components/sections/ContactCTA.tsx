@@ -22,7 +22,7 @@ const ContactCTA: React.FC = () => (
       </h2>
       <p className="mx-auto mt-4 max-w-2xl text-lg text-[var(--v2-muted)]">
         Name, email, and a short description is enough. I reply with a fixed
-        quote before any production work. {site.location.label}, {site.workMode}.
+        quote before any production work. {site.workMode}.
       </p>
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <Link to="/contact" className={v2PrimaryButton}>

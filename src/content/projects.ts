@@ -15,7 +15,7 @@ export type WebProject = {
   description: string
   tech: string[]
   category: string
-  type: "client" | "personal"
+  type: "client" | "personal" | "own-company"
   featured: boolean
   status: "Live" | "In Development"
   year: string

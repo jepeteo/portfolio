@@ -52,7 +52,6 @@ export interface ExperienceStats {
   freelanceYears: number
   employmentYears: number
   totalProjects: number
-  totalClients: number
   currentRoles: number
   topTechnologies: string[]
 }
@@ -204,7 +203,6 @@ const calculateExperienceStats = (
 
   const totalYears = site.stats.yearsExperience
   const totalProjects = site.stats.projectCount
-  const totalClients = site.stats.clientCount
   const currentRoles = experiences.filter(
     (exp) => exp.status === "current"
   ).length
@@ -226,7 +224,6 @@ const calculateExperienceStats = (
     freelanceYears,
     employmentYears,
     totalProjects,
-    totalClients,
     currentRoles,
     topTechnologies,
   }

@@ -3,7 +3,7 @@
         "id": "mtx-studio",
         "title": "MTX Studio",
         "url": "https://www.mtxstudio.com",
-        "description": "Professional web agency offering comprehensive digital services including 24/7 website support, custom web design, and managed hosting with guaranteed 2-hour response times.",
+        "description": "Co-founder and Technical Director of MTX Studio Ltd, a UK web studio. The studio site covers custom web design and managed hosting.",
         "tech": [
             "React",
             "Next.js",
@@ -11,7 +11,7 @@
             "Business Analytics"
         ],
         "category": "Business",
-        "type": "client",
+        "type": "own-company",
         "featured": true,
         "status": "Live",
         "year": "2024",

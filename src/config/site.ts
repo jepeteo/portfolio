@@ -1,17 +1,33 @@
 import { SITE_URL, SITE_EMAIL } from "./routeMeta.js"
+import {
+  APPROVED_SAME_AS,
+  AVAILABILITY_LABEL,
+  MTX_CARD_DESCRIPTION,
+  MTX_RELATIONSHIP_COPY,
+  PROJECT_COUNT,
+  PROJECT_COUNT_LABEL,
+  PROJECT_COUNT_PHRASE,
+  WORK_MODE,
+  YEARS_EXPERIENCE,
+  YEARS_LABEL,
+  YEARS_SENTENCE,
+} from "./publicClaims.js"
 
 /**
- * Canonical public identity. UI, schema, footer, and docs should import this
- * instead of hardcoding name, counts, email, or profile URLs.
+ * Canonical public identity. UI should import this instead of hardcoding
+ * name, counts, email, availability, or profile URLs.
+ *
+ * Claim values live in publicClaims.js so prerender (plain Node) and React
+ * share one module. Do not copy them into pages, FAQ, or JSON-LD.
  *
  * Count map (do not mix these in copy):
- * - Career claims below (18 / 390 / 172) match Bio + useExperienceData.
- * - Listed WordPress archive: 122 records in src/assets/myProjects.json
- * - Schema portfolioStats: 128 (WordPress + React showcase only)
- * - Unused BuyerIntent copy: 120+ live client sites
- * - About FAQ uses the career stats below (18+ / 390+ / 172+)
- * - Jepeteo project blurb claims 20+ years / 1000+ clients. Keep in JSON,
- *   do not feature that sentence
+ * - Career total: YEARS_LABEL (professional web work since 2010).
+ * - YEARS_SENTENCE is the only longer years statement.
+ * - PROJECT_COUNT_PHRASE is websites built or maintained, not a client count.
+ * - Client count is removed. There is no approved source for one.
+ * - Listed WordPress archive length is the JSON file, not the career total.
+ * - Per-role durations in jobExperience.json are role spans, not the career total.
+ * - MTX Studio uses MTX_RELATIONSHIP_COPY. It is not a client project.
  */
 export const site = {
   name: "Theodoros Mentis",
@@ -28,23 +44,25 @@ export const site = {
   },
   originCountry: "GR",
   social: {
-    github: "https://github.com/jepeteo",
-    linkedin: "https://www.linkedin.com/in/thmentis/",
+    github: APPROVED_SAME_AS[0],
+    linkedin: APPROVED_SAME_AS[1],
   },
   ogImageSocial: "/social-card.webp",
   personImage: "/images/teo-square.webp",
   twitterCreator: "@jepeteo",
-  availability: "Available for selected work",
-  workMode: "Remote Europe",
+  availability: AVAILABILITY_LABEL,
+  workMode: WORK_MODE,
+  yearsSentence: YEARS_SENTENCE,
+  mtxRelationship: MTX_RELATIONSHIP_COPY,
+  mtxCardDescription: MTX_CARD_DESCRIPTION,
   cvPath: "/cv/Theodoros-Mentis-CV.pdf",
   cvDownloadName: "Theodoros_Mentis_CV.pdf",
   stats: {
-    yearsExperience: 18,
-    yearsExperienceLabel: "18+",
-    projectCount: 390,
-    projectCountLabel: "390+",
-    clientCount: 172,
-    clientCountLabel: "172+",
+    yearsExperience: YEARS_EXPERIENCE,
+    yearsExperienceLabel: YEARS_LABEL,
+    projectCount: PROJECT_COUNT,
+    projectCountLabel: PROJECT_COUNT_LABEL,
+    projectCountPhrase: PROJECT_COUNT_PHRASE,
   },
   description:
     "Senior full-stack engineer who builds and rescues reliable digital systems. WordPress, WooCommerce, React, infrastructure and automation. Berlin-based, expanding into fintech.",
@@ -74,29 +92,4 @@ export const site = {
     "Web Development",
     "E-commerce Development",
   ],
-} as const
-
-export const sitePersonSchema = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "@id": `${site.url}/#person`,
-  name: site.name,
-  alternateName: site.alternateName,
-  jobTitle: site.title,
-  email: site.email,
-  url: site.url,
-  image: `${site.url}${site.personImage}`,
-  sameAs: [site.social.github, site.social.linkedin],
-  knowsAbout: [...site.knowsAbout],
-  description: site.description,
-  worksFor: {
-    "@type": "Organization",
-    name: "Freelance Web Development Services",
-  },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: site.location.city,
-    addressRegion: site.location.region,
-    addressCountry: site.location.country,
-  },
 } as const

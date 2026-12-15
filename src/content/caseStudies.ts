@@ -1,3 +1,8 @@
+import {
+  CLINIC_PROJECT_TYPE,
+  CLINIC_STATUS,
+} from "../config/publicClaims.js"
+
 export type CaseStudyLabel =
   | "Client"
   | "Personal"
@@ -11,7 +16,7 @@ export type CaseStudy = {
   label: CaseStudyLabel
   problem: string
   approach: string
-  outcome: string
+  outcome?: string
   stack: string[]
   url?: string
   githubUrl?: string
@@ -70,21 +75,16 @@ export const featuredCaseStudies: CaseStudy[] = [
     title: "MTX Clinic App",
     label: "Web App",
     confidential: true,
-    projectType: "Internal clinic application",
-    status:
-      "Private production system. Screens and live URL are not public.",
+    projectType: CLINIC_PROJECT_TYPE,
+    status: CLINIC_STATUS,
     problem:
-      "Clinic operations needed a practical internal app for appointments, client records, and day-to-day workflows, without fragile spreadsheets or disconnected tools.",
+      "Clinic staff needed one internal system for day-to-day operations, instead of spreadsheets and disconnected tools.",
     approach:
-      "Built a Next.js clinic application with structured UI, role-aware views, and workflows matched to how the team actually works on site.",
-    outcome:
-      "A maintainable internal tool the clinic can rely on daily, with clear screens and a codebase that can grow as requirements change.",
+      "Built a staff-only multi-tenant Next.js clinic management platform with role-aware views for the team that will use it.",
     stack: ["Next.js", "TypeScript", "Tailwind", "Role-based access"],
-    solution:
-      "Built a Next.js clinic application with structured UI, role-aware views, and workflows matched to how the team actually works on site.",
-    responsibility: "Design and implementation of the internal clinic application.",
-    constraints:
-      "Operational data stays inside the clinic environment. The application is not a public product.",
+    responsibility:
+      "Design and implementation of the staff-only clinic management platform.",
+    constraints: "Staff-only. The application is not a public product.",
     sourceProjectId: "mtx-clinic-app",
   },
 ]
