@@ -18,142 +18,142 @@ const PrivacyPage: React.FC = () => {
         id="privacy-hero"
         eyebrow="Privacy"
         title="Privacy notice"
-        subtitle="Draft for the site owner to review. This is not legal advice."
+        subtitle="What this site stores when you write in, and the services that process it."
         compact
       />
       <article className="container mx-auto max-w-3xl px-6 pb-20">
-        <div className="rounded-3xl border border-[var(--v2-line)] bg-[var(--v2-panel)] p-5 text-sm leading-relaxed text-[var(--v2-muted)]">
-          This is a draft written so the contact form is not collecting names
-          and email addresses with no explanation. It is not a finished privacy
-          policy and it is not legal advice. Theodoros should read it, correct
-          the retention line, and only then treat it as the notice for this
-          site.
-        </div>
-
-        <h2 className={sectionTitle}>Who this is</h2>
+        <h2 className={sectionTitle}>Controller</h2>
         <p className={copy}>
-          This site is run by {site.name}, based in {site.location.label}. For
-          privacy questions, email{" "}
+          The controller is MTX Studio Ltd, Bartle House, 9 Oxford Court,
+          Manchester, M2 3WQ, England. The site is operated by {site.name}.
+          Privacy questions go to{" "}
           <a
-            href={`mailto:${site.email}`}
+            href="mailto:dpo@mtxstudio.com"
             className="font-bold text-[var(--v2-brand)] underline-offset-2 hover:underline"
           >
-            {site.email}
+            dpo@mtxstudio.com
           </a>
-          . Because the site is operated from Berlin, the GDPR applies to the
-          contact form and to the analytics tools below.
+          . The company is not VAT registered.
         </p>
 
         <h2 className={sectionTitle}>Contact form</h2>
         <p className={copy}>
-          The form at{" "}
-          <Link
-            to="/contact"
-            className="font-bold text-[var(--v2-brand)] underline-offset-2 hover:underline"
-          >
-            /contact
-          </Link>{" "}
-          asks for your name, email address, and message. You can also add a
-          request type, how urgent it is, a budget range, and a website URL.
-          Those details are used to read the request and reply. They are not
-          sold and they are not added to a marketing list.
+          If you send the form, this site receives your name, email address,
+          subject, message, and any optional request type, urgency, or website
+          URL you choose to add. An engineering-contract enquiry does not ask
+          for a budget. The page path is stored without the query string.
         </p>
         <p className={copy}>
-          The form is checked by Cloudflare Turnstile, then sent to{" "}
-          <code>/api/contact</code> and delivered by{" "}
-          <a
-            href="https://resend.com/legal/privacy-policy"
-            className="font-bold text-[var(--v2-brand)] underline-offset-2 hover:underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Resend
-          </a>{" "}
-          to the inbox above. Resend processes the message so it can be
-          delivered. A copy stays in that inbox.
+          The message is emailed through Resend to {site.email}, with your
+          address as the reply-to. Do not send passwords or secrets through
+          the form or by email. Access is arranged separately.
         </p>
-        <p className={copy}>
-          Draft retention: keep each message while the conversation is open,
-          and for ordinary business records after that. Replace this sentence
-          with the period you actually use.
-        </p>
-
-        <h2 className={sectionTitle}>Cloudflare Turnstile</h2>
-        <p className={copy}>
-          Turnstile runs on the form to reject automated submissions. Cloudflare
-          may see technical data such as your IP address and browser so it can
-          make that check. The token is used for the submission and is not kept
-          as a profile. Cloudflare describes that processing in its{" "}
-          <a
-            href="https://www.cloudflare.com/privacypolicy/"
-            className="font-bold text-[var(--v2-brand)] underline-offset-2 hover:underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            privacy policy
-          </a>
-          .
-        </p>
-
-        <h2 className={sectionTitle}>PostHog, EU</h2>
-        <p className={copy}>
-          Product analytics are loaded from PostHog&apos;s EU host (
-          <code>eu.i.posthog.com</code>) after the page is idle. They record
-          page views and similar product events so it is possible to see which
-          pages are used. Session recording is turned off in the site code.
-          PostHog may store an identifier in a cookie or in local storage.
-          Their{" "}
-          <a
-            href="https://posthog.com/privacy"
-            className="font-bold text-[var(--v2-brand)] underline-offset-2 hover:underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            privacy notice
-          </a>{" "}
-          describes the EU service.
-        </p>
-
-        <h2 className={sectionTitle}>Vercel Analytics</h2>
-        <p className={copy}>
-          The site is hosted on Vercel. Vercel Web Analytics and Speed Insights
-          collect aggregated visits and performance measurements such as Core
-          Web Vitals. Vercel may also keep short-lived server logs, including
-          IP address and user agent, to operate and protect the hosting. See{" "}
-          <a
-            href="https://vercel.com/legal/privacy-policy"
-            className="font-bold text-[var(--v2-brand)] underline-offset-2 hover:underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Vercel&apos;s privacy policy
-          </a>
-          .
-        </p>
-
-        <h2 className={sectionTitle}>What this site stores in the browser</h2>
         <ul className={list}>
-          <li>A theme choice, so light or dark mode survives a reload.</li>
           <li>
-            A PostHog identifier, when analytics is enabled, for the page-view
-            counts above.
+            A honeypot field and a short timing check reject obvious automated
+            submissions.
           </li>
-          <li>A Cloudflare Turnstile cookie while the form check runs.</li>
+          <li>
+            Cloudflare Turnstile checks the form. The script loads from
+            challenges.cloudflare.com.
+          </li>
+          <li>
+            A first-party HttpOnly cookie named contact_csrf_token is set when
+            the form loads. It is used only to check that the submission came
+            from this site, and it is not used for advertising.
+          </li>
+          <li>
+            The server counts submissions from the same connection so a burst
+            of requests can be refused. That count stays in memory on the
+            server instance and is not a browser identifier.
+          </li>
         </ul>
-        <p className={copy}>There are no advertising cookies.</p>
 
-        <h2 className={sectionTitle}>Your choices</h2>
+        <h2 className={sectionTitle}>Analytics</h2>
         <p className={copy}>
-          You can email {site.email} to ask for a copy of a contact message,
-          to correct it, or to ask for it to be deleted. You can also object to
-          analytics on this site. If you are not satisfied, you can complain to
-          a supervisory authority. For Berlin, that is the Berliner Beauftragte
-          für Datenschutz und Informationsfreiheit.
+          When analytics is enabled in production, PostHog loads from its EU
+          host (eu.i.posthog.com) after the page is idle. Persistence is
+          memory only: the site does not set a PostHog cookie and does not
+          write an analytics identifier to local storage. Events use the page
+          path, not the query string,
+          and they do not include your name, email, or message. The events are
+          call-to-action clicks, email clicks, form start, form error type,
+          a successful form send, and clicks on the related-sites strip.
         </p>
         <p className={copy}>
-          The practical basis for the form is answering a request you chose to
-          send. Analytics are there to understand how the site is used. Confirm
-          both with whoever reviews this draft before publishing it as final.
+          Vercel Web Analytics and Speed Insights run on the deployed site.
+          They do not run in local development. Typefaces are self-hosted with
+          the site.
+        </p>
+        <p className={copy}>
+          A theme choice may be stored in local storage under the key theme.
+          That is a display preference, not an analytics identifier.
+        </p>
+
+        <h2 className={sectionTitle}>Processors</h2>
+        <ul className={list}>
+          <li>Vercel, for hosting, Web Analytics, and Speed Insights.</li>
+          <li>PostHog, EU host, when analytics is enabled.</li>
+          <li>Resend, for the contact email.</li>
+          <li>Cloudflare, for the Turnstile check.</li>
+        </ul>
+
+        <h2 className={sectionTitle}>Legal bases</h2>
+        <ul className={list}>
+          <li>
+            Article 6(1)(b): using the details you send so the enquiry can be
+            answered.
+          </li>
+          <li>
+            Article 6(1)(f): the form checks, the CSRF cookie, the rate limit,
+            and cookieless page analytics, to keep the form usable and to see
+            which pages are used. There is no advertising profile.
+          </li>
+        </ul>
+
+        <h2 className={sectionTitle}>Retention</h2>
+        <p className={copy}>
+          Messages stay in the contact inbox while the enquiry is open and for
+          the business records that follow. This site does not keep a separate
+          analytics database. You can ask for an enquiry to be deleted by
+          emailing dpo@mtxstudio.com.
+        </p>
+
+        <h2 className={sectionTitle}>Your rights</h2>
+        <p className={copy}>
+          You can ask for access, correction, deletion, restriction, or a copy
+          of the contact data, and you can object to the analytics described
+          above. Email dpo@mtxstudio.com.
+        </p>
+        <p className={copy}>
+          You can also complain to the UK Information Commissioner&apos;s
+          Office (
+          <a
+            href="https://ico.org.uk/make-a-complaint/"
+            className="font-bold text-[var(--v2-brand)] underline-offset-2 hover:underline"
+            rel="noopener noreferrer"
+          >
+            ico.org.uk
+          </a>
+          ) and to the Berliner Beauftragte für Datenschutz und
+          Informationsfreiheit (
+          <a
+            href="https://www.datenschutz-berlin.de/"
+            className="font-bold text-[var(--v2-brand)] underline-offset-2 hover:underline"
+            rel="noopener noreferrer"
+          >
+            datenschutz-berlin.de
+          </a>
+          ).
+        </p>
+
+        <p className={copy}>
+          <Link
+            to="/impressum"
+            className="font-bold text-[var(--v2-brand)] underline-offset-2 hover:underline"
+          >
+            Impressum
+          </Link>
         </p>
       </article>
     </div>

@@ -1,4 +1,5 @@
 import { postHogAnalytics } from "./postHogAnalytics"
+import { pathOnly } from "./safePath"
 
 interface ErrorReport {
   id: string
@@ -69,16 +70,7 @@ class ProductionMonitor {
   }
 
   private getUserId(): string | undefined {
-    try {
-      let userId = localStorage.getItem("portfolio_user_id")
-      if (!userId) {
-        userId = `anon_${Math.random().toString(36).substr(2, 12)}`
-        localStorage.setItem("portfolio_user_id", userId)
-      }
-      return userId
-    } catch {
-      return undefined
-    }
+    return undefined
   }
 
   private initializeMonitoring(): void {
@@ -87,7 +79,7 @@ class ProductionMonitor {
         type: "javascript",
         message: event.message,
         stack: event.error?.stack,
-        url: event.filename || window.location.href,
+        url: pathOnly(event.filename || window.location.pathname),
         lineno: event.lineno,
         colno: event.colno,
       })
@@ -98,7 +90,7 @@ class ProductionMonitor {
         type: "javascript",
         message: event.reason?.message || "Unhandled Promise Rejection",
         stack: event.reason?.stack,
-        url: window.location.href,
+        url: window.location.pathname,
         reason: event.reason,
       })
     })
@@ -124,7 +116,7 @@ class ProductionMonitor {
       type: errorData.type || "javascript",
       message: errorData.message,
       stack: errorData.stack,
-      url: errorData.url || window.location.href,
+      url: pathOnly(errorData.url || window.location.pathname),
       userAgent: navigator.userAgent,
       userId: this.userId,
       sessionId: this.sessionId,
@@ -483,7 +475,6 @@ class ProductionMonitor {
     postHogAnalytics.trackEvent(event, {
       source: "production_monitor",
       session_id: this.sessionId,
-      user_id: this.userId,
       ...properties,
     })
   }
@@ -491,20 +482,15 @@ class ProductionMonitor {
   public trackPageView(path?: string): void {
     postHogAnalytics.trackPageView(path, {
       source: "production_monitor",
-      referrer: document.referrer,
+      referrer: document.referrer ? pathOnly(document.referrer) : undefined,
       title: document.title,
       session_id: this.sessionId,
-      user_id: this.userId,
     })
   }
 
   public setUserId(userId: string): void {
-    this.userId = userId
-    try {
-      localStorage.setItem("portfolio_user_id", userId)
-    } catch {
-      // localStorage not available - ignore silently
-    }
+    void userId
+    this.userId = undefined
   }
 }
 

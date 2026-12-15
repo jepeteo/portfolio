@@ -1,6 +1,7 @@
 import React from "react"
 import { Link, Navigate, useParams } from "react-router-dom"
 import { useRoutePageMeta } from "../hooks/useRoutePageMeta"
+import { NO_SECRETS_COPY } from "../config/publicClaims.js"
 import {
   getServiceLanding,
   getLandingService,
@@ -146,6 +147,7 @@ const ServiceLandingPage: React.FC = () => {
                 </li>
               ))}
             </ul>
+            <p className="mt-6 text-sm text-[var(--v2-text)]">{NO_SECRETS_COPY}</p>
           </div>
         </section>
 

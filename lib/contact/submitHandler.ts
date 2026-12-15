@@ -1,6 +1,6 @@
 import crypto from "node:crypto"
 import { Resend } from "resend"
-import { verifyCsrf } from "../contactCsrf"
+import { csrfSecretMissingInDeployment, verifyCsrf } from "../contactCsrf"
 import { verifyTurnstileToken } from "../turnstile"
 import {
   detectBot,
@@ -76,7 +76,11 @@ function cleanupRateLimits() {
   }
 }
 
-function checkRateLimit(fingerprint: string): { allowed: boolean; retryAfterSec: number } {
+export function resetContactRateLimit(): void {
+  rateLimitStore.clear()
+}
+
+export function checkRateLimit(fingerprint: string): { allowed: boolean; retryAfterSec: number } {
   cleanupRateLimits()
   const now = Date.now()
   const current = rateLimitStore.get(fingerprint)
@@ -102,7 +106,7 @@ function checkRateLimit(fingerprint: string): { allowed: boolean; retryAfterSec:
   }
 }
 
-function recordAttempt(fingerprint: string, shouldBlock = false) {
+export function recordAttempt(fingerprint: string, shouldBlock = false) {
   const now = Date.now()
   const existing = rateLimitStore.get(fingerprint)
 
@@ -228,6 +232,23 @@ function renderDetailValue(row: DetailRow): string {
   return `<a href="${escapeHtml(row.href)}" style="color:#0369a1;text-decoration:underline;">${text}</a>`
 }
 
+export function contactEmailSubject(data: {
+  requestType?: string
+  subject: string
+}): string {
+  const prefix =
+    data.requestType === "engineering-contract" ? "[Contract]" : "[Services]"
+  const subject = data.subject.trim() || "Website enquiry"
+  return `${prefix} ${subject}`
+}
+
+export function renderEnquiryHtml(data: SecureContactFormData): string {
+  return renderContactHtml(
+    data,
+    contactDetailRows(data, "01 Jan 2026, 12:00 Europe/Berlin")
+  )
+}
+
 function renderContactHtml(data: SecureContactFormData, rows: DetailRow[]): string {
   const message = escapeHtml(data.message).replace(/\r\n|\n|\r/g, "<br />")
   const detailRows = rows
@@ -290,7 +311,7 @@ async function sendViaResend(data: SecureContactFormData, csrfToken: string) {
       from,
       to: [toEmail],
       replyTo: data.email,
-      subject: data.subject,
+      subject: contactEmailSubject(data),
       text,
       html,
     },
@@ -306,6 +327,12 @@ async function sendViaResend(data: SecureContactFormData, csrfToken: string) {
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "Method not allowed" })
+    return
+  }
+
+  if (csrfSecretMissingInDeployment()) {
+    console.error("CSRF_SECRET is not set")
+    res.status(500).json({ error: "Contact form is unavailable" })
     return
   }
 
@@ -378,8 +405,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     await sendViaResend(sanitized, csrfToken)
+    recordAttempt(fingerprint, false)
     res.status(200).json({ success: true })
   } catch (error) {
+    recordAttempt(fingerprint, false)
     console.error("Contact email failed", error)
     res.status(502).json({ error: "Email provider rejected the request" })
   }

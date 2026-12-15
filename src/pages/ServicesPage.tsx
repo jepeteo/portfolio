@@ -8,7 +8,9 @@ import V2PageHero from "../components/ui/V2PageHero"
 import V2SectionHead from "../components/ui/V2SectionHead"
 import { v2PrimaryButton, v2SecondaryButton, v2Panel } from "../components/ui/v2Styles"
 import { typicalRescueEngagement } from "../content/caseStudies"
+import { serviceBrandLinks } from "../content/brandLinks"
 import { servicePaths, categoriesForPath } from "../content/services"
+import { track } from "../utils/track"
 
 const howIWorkSteps = [
   {
@@ -53,6 +55,40 @@ const ServicesPage: React.FC = () => {
       </V2PageHero>
 
       <div className="container mx-auto max-w-6xl space-y-20 px-6 py-16 md:py-20">
+        <section aria-labelledby="brand-strip-heading" className={v2Panel + " p-6 md:p-8"}>
+          <h2
+            id="brand-strip-heading"
+            className="m-0 font-display text-xl font-bold tracking-tight text-[var(--v2-text)]"
+          >
+            Related sites
+          </h2>
+          <ul className="mt-4 grid gap-4 md:grid-cols-3">
+            {serviceBrandLinks.map((link) => (
+              <li key={link.brand}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    track("cross_brand_click", {
+                      brand: link.brand,
+                      offer: link.brand,
+                      cta_location: "services-brand-strip",
+                      destination: link.href,
+                    })
+                  }
+                  className="block rounded-2xl border border-[var(--v2-line)] bg-[var(--v2-panel-2)] p-4 text-[var(--v2-text)] hover:border-[var(--v2-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-brand)]"
+                >
+                  <span className="block text-sm text-[var(--v2-muted)]">
+                    {link.audience}
+                  </span>
+                  <span className="mt-1 block font-bold">{link.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <FeaturedServices />
 
         <section aria-labelledby="all-services-heading">

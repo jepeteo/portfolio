@@ -42,6 +42,7 @@ const STATIC_SOURCES = {
   ],
   "/experience": ["src/pages/ExperiencePage.tsx"],
   "/privacy": ["src/pages/PrivacyPage.tsx"],
+  "/impressum": ["src/pages/ImpressumPage.tsx"],
   "/projects": [
     "src/pages/ProjectsPage.tsx",
     "src/assets/myProjects.json",
@@ -63,14 +64,14 @@ const priorityFor = (pathname) => {
   if (pathname === "/services") return "0.9"
   if (pathname.startsWith("/services/emergency")) return "0.85"
   if (pathname.startsWith("/services/")) return "0.8"
-  if (pathname === "/privacy") return "0.4"
+  if (pathname === "/privacy" || pathname === "/impressum") return "0.4"
   if (pathname.startsWith("/projects/")) return "0.6"
   return "0.7"
 }
 
 const changefreqFor = (pathname) => {
   if (pathname === "/") return "weekly"
-  if (pathname === "/privacy") return "yearly"
+  if (pathname === "/privacy" || pathname === "/impressum") return "yearly"
   return "monthly"
 }
 

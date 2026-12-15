@@ -55,6 +55,8 @@ The form posts to `/api/contact`, which sends mail with Resend. `npm run dev` se
    TURNSTILE_SECRET_KEY=your_turnstile_secret_key
    ```
 
+`CSRF_SECRET` signs the contact-form cookie. On a Vercel production or preview deployment, `/api/contact` returns HTTP 500 when this variable is missing. Local development and tests may use a fallback. Confirm the variable is set in the Vercel project before relying on the form. Do not commit the value.
+
 4. **Create a Cloudflare Turnstile widget** at [Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile). Use managed mode and allow `theodorosmentis.com` and `www.theodorosmentis.com`. The site key is public (`VITE_TURNSTILE_SITE_KEY`). The secret stays on the server (`TURNSTILE_SECRET_KEY`). `/api/contact` rejects the submission when the token is missing or Cloudflare says it is invalid.
 
 The public mailto on the site stays `contact@theodorosmentis.com`. Local development can use Cloudflare's always-pass dummy keys from the [Turnstile testing docs](https://developers.cloudflare.com/turnstile/troubleshooting/testing/).
@@ -68,6 +70,8 @@ VITE_ENABLE_POSTHOG=true
 VITE_PUBLIC_POSTHOG_KEY=your_posthog_key
 VITE_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
 ```
+
+When `VITE_ENABLE_POSTHOG=true` outside local development, PostHog uses memory persistence and does not write a cookie or a stored analytics identifier. Set the flag to `true` for that cookieless mode, or leave it unset to send no PostHog events. Confirm the deployed value matches the mode you want. Do not commit the key.
 
 **Note**: Vercel Analytics works automatically when deployed to Vercel - no setup needed!
 

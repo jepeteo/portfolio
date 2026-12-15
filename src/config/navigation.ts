@@ -65,6 +65,12 @@ export const footerLinks: AppNavigationLink[] = [
     kind: "route",
   },
   {
+    href: "/impressum",
+    text: "Impressum",
+    ariaLabel: "Navigate to impressum",
+    kind: "route",
+  },
+  {
     href: "/services/emergency-website-help",
     text: "Emergency Help",
     ariaLabel: "Navigate to emergency website help page",

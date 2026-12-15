@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { Github, Linkedin, Mail, Heart, ArrowUp } from "lucide-react"
 import { footerLinks } from "../../config/navigation"
 import { site } from "../../config/site"
+import { track } from "../../utils/track"
 
 const Footer: React.FC = memo(() => {
   const currentYear = new Date().getFullYear()
@@ -65,8 +66,16 @@ const Footer: React.FC = memo(() => {
                 <a
                   key={index}
                   href={social.href}
-                  target="_blank"
+                  target={social.href.startsWith("mailto:") ? undefined : "_blank"}
                   rel="noopener noreferrer"
+                  onClick={() => {
+                    if (!social.href.startsWith("mailto:")) return
+                    track("email_click", {
+                      brand: "theodorosmentis",
+                      cta_location: "footer",
+                      destination: "/",
+                    })
+                  }}
                   className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--v2-line)] bg-[var(--v2-panel-2)] text-[var(--v2-muted)] transition-all hover:bg-[var(--v2-acid)] hover:text-[var(--v2-acid-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-brand)]"
                   aria-label={social.label}
                 >

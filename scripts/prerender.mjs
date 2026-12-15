@@ -73,6 +73,7 @@ function replaceOgImageSize(html, property, content) {
 
 function replaceCanonical(html, href) {
   const re = /<link\s+rel="canonical"[\s\S]*?\/>/
+  if (!href) return html.replace(re, "")
   const tag = `<link rel="canonical" href="${escapeAttr(href)}" />`
   return re.test(html) ? html.replace(re, tag) : html
 }
@@ -114,6 +115,7 @@ function pageChunkSource(route) {
   if (route === "/about") return "src/pages/AboutPage.tsx"
   if (route === "/contact") return "src/pages/ContactPage.tsx"
   if (route === "/privacy") return "src/pages/PrivacyPage.tsx"
+  if (route === "/impressum") return "src/pages/ImpressumPage.tsx"
   if (route === "/404") return "src/pages/NotFoundPage.tsx"
   return null
 }
@@ -266,13 +268,12 @@ async function buildArchiveProjectHtml(template, project, render, manifest) {
 async function buildNotFoundHtml(template, render, manifest) {
   const title = `Page not found | ${SITE_NAME}`
   const description = "The page you requested is not in this portfolio."
-  const canonical = `${SITE_URL}/404`
   const appHtml = await render("/404")
 
   const html = applyPageMeta(template, {
     title,
     description,
-    canonical,
+    canonical: "",
     ogType: "website",
     robots: "noindex,follow",
     appHtml,
@@ -281,7 +282,6 @@ async function buildNotFoundHtml(template, render, manifest) {
       "@type": "WebPage",
       name: title,
       description,
-      url: canonical,
     },
   })
   return injectModulePreloads(html, preloadsForRoute(manifest, "/404"))

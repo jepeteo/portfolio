@@ -184,6 +184,6 @@ export default defineConfig(({ isSsrBuild }) => ({
     environment: "jsdom",
     globals: true,
     setupFiles: "./src/test/setup.ts",
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "lib/**/*.test.ts"],
   },
 }))

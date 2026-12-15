@@ -8,6 +8,7 @@ import { v2Panel, v2PrimaryButton } from "../components/ui/v2Styles"
 import ServiceCard from "../components/services/ServiceCard"
 import { emergencyServices } from "../content/services"
 import { site } from "../config/site"
+import { NO_SECRETS_COPY, RESPONSE_COPY } from "../config/publicClaims.js"
 
 const commonProblems = [
   "WordPress critical errors",
@@ -41,7 +42,7 @@ const whatINeed = [
 
 const trustStats = [
   { value: site.stats.yearsExperienceLabel, label: "Years experience" },
-  { value: "Same day", label: "Response when possible" },
+  { value: "As soon as I can", label: RESPONSE_COPY },
   { value: "Fixed quote", label: "Before work starts" },
 ]
 
@@ -162,6 +163,7 @@ const EmergencyHelpPage: React.FC = () => {
                 </li>
               ))}
             </ul>
+            <p className="mt-6 text-sm text-[var(--v2-text)]">{NO_SECRETS_COPY}</p>
           </div>
         </section>
 

@@ -1,4 +1,4 @@
-import React, { memo, useState, useCallback, useMemo, useEffect } from "react"
+import React, { memo, useState, useCallback, useMemo, useEffect, useRef } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import { useTheme } from "../../context/ThemeContext"
 import { motion, AnimatePresence } from "framer-motion"
@@ -34,6 +34,8 @@ import {
   type TurnstileStatus,
 } from "./contact/TurnstileField"
 import { site } from "../../config/site"
+import { RESPONSE_COPY } from "../../config/publicClaims.js"
+import { track } from "../../utils/track"
 import {
   requestTypeOptions,
   urgencyOptions,
@@ -231,6 +233,18 @@ const Contact: React.FC = memo(() => {
   })
 
   const [searchParams] = useSearchParams()
+  const leadStartedRef = useRef(false)
+  const leadSentRef = useRef(false)
+  const noteFormStart = useCallback(() => {
+    if (leadStartedRef.current) return
+    leadStartedRef.current = true
+    track("lead_form_start", {
+      brand: "theodorosmentis",
+      form_id: "contact",
+      offer: formData.requestType || "unspecified",
+      cta_location: "contact-form",
+    })
+  }, [formData.requestType])
 
   useEffect(() => {
     const typeParam = searchParams.get("type")
@@ -246,6 +260,7 @@ const Contact: React.FC = memo(() => {
     setFormData((prev) => ({
       ...prev,
       ...(isValidType ? { requestType: typeParam as RequestType } : {}),
+      ...(typeParam === "engineering-contract" ? { budget: "" } : {}),
       ...(isValidUrgency
         ? { urgency: urgencyParam as Urgency }
         : typeParam === "wordpress-emergency"
@@ -364,6 +379,7 @@ const Contact: React.FC = memo(() => {
       "website-redesign": "Request a redesign",
       "maintenance-plan": "Request maintenance",
       "internal-tool-dashboard": "Request a build",
+      "engineering-contract": "Discuss an engineering contract",
       "not-sure": "Send a message",
     }
     return labels[formData.requestType || ""] ?? "Send project request"
@@ -414,6 +430,15 @@ const Contact: React.FC = memo(() => {
       const fieldErrors = validateForm()
       if (fieldErrors) {
         pendingFocusRef.current = true
+        const errorType =
+          Object.keys(fieldErrors).find((key) => fieldErrors[key as keyof ContactFormErrors]) ||
+          "validation"
+        track("lead_form_error", {
+          brand: "theodorosmentis",
+          form_id: "contact",
+          error_type: errorType,
+          offer: formData.requestType || "unspecified",
+        })
         return
       }
 
@@ -422,6 +447,12 @@ const Contact: React.FC = memo(() => {
         setErrors({
           general:
             "Please take a moment to review your message before submitting.",
+        })
+        track("lead_form_error", {
+          brand: "theodorosmentis",
+          form_id: "contact",
+          error_type: "timing",
+          offer: formData.requestType || "unspecified",
         })
         return
       }
@@ -434,6 +465,12 @@ const Contact: React.FC = memo(() => {
               : "Please complete the check before sending.",
         })
         document.getElementById("security-check")?.focus()
+        track("lead_form_error", {
+          brand: "theodorosmentis",
+          form_id: "contact",
+          error_type: "turnstile",
+          offer: formData.requestType || "unspecified",
+        })
         return
       }
 
@@ -451,9 +488,7 @@ const Contact: React.FC = memo(() => {
           honeypot,
           turnstileToken,
           sourcePage:
-            typeof window !== "undefined"
-              ? window.location.pathname + window.location.search
-              : undefined,
+            typeof window !== "undefined" ? window.location.pathname : undefined,
         }
         const response = await fetch("/api/contact", {
           method: "POST",
@@ -481,6 +516,12 @@ const Contact: React.FC = memo(() => {
           }
           turnstileRef.current?.reset()
           setSubmitStatus("error")
+          track("lead_form_error", {
+            brand: "theodorosmentis",
+            form_id: "contact",
+            error_type: result.fields ? "validation" : "network",
+            offer: formData.requestType || "unspecified",
+          })
           return
         }
 
@@ -496,12 +537,21 @@ const Contact: React.FC = memo(() => {
         })
         setErrors({})
         setSubmitStatus("success")
+        if (!leadSentRef.current) {
+          leadSentRef.current = true
+          track("generate_lead", {
+            brand: "theodorosmentis",
+            form_id: "contact",
+            offer: formData.requestType || "unspecified",
+            cta_location: "contact-form",
+          })
+        }
         setCsrfToken("")
         turnstileRef.current?.reset()
         addToast({
           type: "success",
           title: "Message Sent!",
-          message: "Thank you for reaching out. I'll get back to you soon.",
+          message: RESPONSE_COPY,
           duration: 5000,
         })
 
@@ -509,6 +559,12 @@ const Contact: React.FC = memo(() => {
       } catch {
         turnstileRef.current?.reset()
         setSubmitStatus("error")
+        track("lead_form_error", {
+          brand: "theodorosmentis",
+          form_id: "contact",
+          error_type: "network",
+          offer: formData.requestType || "unspecified",
+        })
         addToast({
           type: "error",
           title: "Failed to Send",
@@ -586,8 +642,7 @@ const Contact: React.FC = memo(() => {
         <p className="m-0 text-base text-[var(--v2-muted)] md:text-lg">
           A link to the site, a short description of what is broken or what you
           want to build, and your timeline. Whether you are a business owner, an
-          agency needing extra capacity, or a team looking to hire, I will get
-          back to you with practical next steps.
+          agency needing extra capacity, or a team looking to hire, {RESPONSE_COPY}
         </p>
       </div>
 
@@ -662,8 +717,7 @@ const Contact: React.FC = memo(() => {
             Send a message.
           </h2>
           <p className="mt-2 max-w-2xl text-base text-[var(--v2-muted)]">
-            Name, email, and a short description is enough. Add the website
-            URL if you have one. Other details stay optional.
+            Name, email, and a short description is enough. {RESPONSE_COPY}
           </p>
         </header>
 
@@ -677,7 +731,7 @@ const Contact: React.FC = memo(() => {
               >
                 <CheckCircle className="w-5 h-5" aria-hidden="true" />
                 <span>
-                  Message sent successfully! I'll get back to you soon.
+                  Message sent. {RESPONSE_COPY}
                 </span>
               </div>
             )}
@@ -696,8 +750,13 @@ const Contact: React.FC = memo(() => {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="sr-only" aria-live="polite" aria-atomic="true">
+            <form
+              id="contact-form"
+              onSubmit={handleSubmit}
+              onFocus={noteFormStart}
+              className="space-y-6"
+            >
+              <div className="sr-only" role="alert" aria-live="assertive" aria-atomic="true">
                 {errorSummary}
               </div>
               <div className="mb-6">
@@ -778,7 +837,11 @@ const Contact: React.FC = memo(() => {
                 disabled={isSubmitting}
                 defaultOpen={Boolean(searchParams.get("type"))}
                 onRequestTypeChange={(value) =>
-                  setFormData((prev) => ({ ...prev, requestType: value }))
+                  setFormData((prev) => ({
+                    ...prev,
+                    requestType: value,
+                    ...(value === "engineering-contract" ? { budget: "" } : {}),
+                  }))
                 }
                 onUrgencyChange={(value) =>
                   setFormData((prev) => ({ ...prev, urgency: value }))

@@ -6,8 +6,17 @@ import { Resend } from "resend";
 import crypto from "node:crypto";
 var CSRF_COOKIE_NAME = "contact_csrf_token";
 var TOKEN_TTL_MS = 30 * 60 * 1e3;
+function csrfSecretMissingInDeployment() {
+  if (process.env.CSRF_SECRET) return false;
+  const vercelEnv = process.env.VERCEL_ENV;
+  return vercelEnv === "production" || vercelEnv === "preview";
+}
 function getSecret() {
-  return process.env.CSRF_SECRET || process.env.PUBLIC_SITE_ORIGIN || "tm-portfolio-contact-csrf-fallback-secret";
+  if (process.env.CSRF_SECRET) return process.env.CSRF_SECRET;
+  if (csrfSecretMissingInDeployment()) {
+    throw new Error("CSRF_SECRET is not set");
+  }
+  return process.env.PUBLIC_SITE_ORIGIN || "tm-portfolio-contact-csrf-fallback-secret";
 }
 function sign(payload) {
   return crypto.createHmac("sha256", getSecret()).update(payload).digest("hex");
@@ -563,6 +572,10 @@ var emergencyServices = serviceCategories.flatMap(
   (category) => category.services.filter((service) => service.emergency)
 );
 var requestTypeOptions = [
+  {
+    value: "engineering-contract",
+    label: "Engineering contract / job enquiry"
+  },
   { value: "wordpress-emergency", label: "WordPress emergency" },
   { value: "woocommerce-issue", label: "WooCommerce issue" },
   { value: "email-dns-problem", label: "Email/DNS problem" },
@@ -592,86 +605,28 @@ var budgetOptions = [
 // src/utils/secureContactValidation.ts
 var validationPatterns = {
   email: /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/,
-  name: /^[a-zA-ZÀ-ÿ\u0100-\u017F\u0180-\u024F\s'.-]{2,50}$/,
+  name: /^[\p{L}\p{M}\s'.-]{2,80}$/u,
   websiteUrl: /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/[\w\-._~:/?#[\]@!$&'()*+,;=%]*)?$/i
 };
 var validateEmailSecure = (email) => {
   if (!email || typeof email !== "string") return false;
   const cleanEmail = email.replace(/\s/g, "");
-  const suspiciousPatterns = [
-    /script/gi,
-    /javascript/gi,
-    /vbscript/gi,
-    /onload/gi,
-    /onerror/gi,
-    /eval\(/gi,
-    /<.*>/gi
-    // HTML tags
-  ];
-  if (suspiciousPatterns.some((pattern) => pattern.test(cleanEmail))) {
-    return false;
-  }
   return validationPatterns.email.test(cleanEmail) && cleanEmail.length >= 5 && cleanEmail.length <= 254;
 };
 var validateNameSecure = (name) => {
   if (!name || typeof name !== "string") return false;
   const trimmed = name.trim();
-  const suspiciousPatterns = [
-    /script/gi,
-    /javascript/gi,
-    /vbscript/gi,
-    /onload/gi,
-    /onerror/gi,
-    /eval\(/gi,
-    /<.*>/gi,
-    // HTML tags
-    /\{.*\}/gi
-    // Template literals
-  ];
-  if (suspiciousPatterns.some((pattern) => pattern.test(trimmed))) {
-    return false;
-  }
   return validationPatterns.name.test(trimmed);
 };
 var validateMessageSecure = (message) => {
   if (!message || typeof message !== "string") return false;
   const trimmed = message.trim();
-  if (trimmed.length < 10 || trimmed.length > 2e3) return false;
-  const suspiciousPatterns = [
-    /script/gi,
-    /javascript/gi,
-    /vbscript/gi,
-    /onload/gi,
-    /onerror/gi,
-    /eval\(/gi,
-    /<script.*?>/gi,
-    /<iframe.*?>/gi,
-    /<object.*?>/gi,
-    /<embed.*?>/gi
-  ];
-  if (suspiciousPatterns.some((pattern) => pattern.test(trimmed))) {
-    return false;
-  }
-  return true;
+  return trimmed.length >= 10 && trimmed.length <= 2e3;
 };
 var validateSubjectSecure = (subject) => {
   if (!subject || typeof subject !== "string") return false;
   const trimmed = subject.trim();
-  if (trimmed.length < 3 || trimmed.length > 100) return false;
-  const suspiciousPatterns = [
-    /script/gi,
-    /javascript/gi,
-    /vbscript/gi,
-    /onload/gi,
-    /onerror/gi,
-    /eval\(/gi,
-    /<.*>/gi
-    // HTML tags
-  ];
-  if (suspiciousPatterns.some((pattern) => pattern.test(trimmed))) {
-    return false;
-  }
-  return true;
+  return trimmed.length >= 3 && trimmed.length <= 100;
 };
 var validateWebsiteUrlOptional = (url) => {
   if (!url || !url.trim()) return true;
@@ -687,7 +642,7 @@ var allowedBudget = new Set(budgetOptions.map((option) => option.value));
 var sanitizeContactFormData = (data) => {
   const requestType = data.requestType && allowedRequestTypes.has(data.requestType) ? data.requestType : void 0;
   const urgency = data.urgency && allowedUrgency.has(data.urgency) ? data.urgency : void 0;
-  const budget = data.budget && allowedBudget.has(data.budget) ? data.budget : void 0;
+  const budget = requestType === "engineering-contract" ? void 0 : data.budget && allowedBudget.has(data.budget) ? data.budget : void 0;
   return {
     name: sanitizeInput(data.name),
     email: sanitizeInput(data.email).toLowerCase(),
@@ -728,7 +683,7 @@ var validateContactFormSecure = (data) => {
     };
   }
   if (!validateNameSecure(data.name)) {
-    errors.name = "Please enter a valid name (2-50 characters, letters only)";
+    errors.name = "Please enter a valid name (2-80 characters: letters, spaces, apostrophes, or hyphens)";
   }
   if (!validateEmailSecure(data.email)) {
     errors.email = "Please enter a valid email address";
@@ -783,6 +738,9 @@ function cleanupRateLimits() {
       rateLimitStore.delete(key);
     }
   }
+}
+function resetContactRateLimit() {
+  rateLimitStore.clear();
 }
 function checkRateLimit(fingerprint) {
   cleanupRateLimits();
@@ -904,6 +862,17 @@ function renderDetailValue(row) {
   if (!row.href) return text;
   return `<a href="${escapeHtml(row.href)}" style="color:#0369a1;text-decoration:underline;">${text}</a>`;
 }
+function contactEmailSubject(data) {
+  const prefix = data.requestType === "engineering-contract" ? "[Contract]" : "[Services]";
+  const subject = data.subject.trim() || "Website enquiry";
+  return `${prefix} ${subject}`;
+}
+function renderEnquiryHtml(data) {
+  return renderContactHtml(
+    data,
+    contactDetailRows(data, "01 Jan 2026, 12:00 Europe/Berlin")
+  );
+}
 function renderContactHtml(data, rows) {
   const message = escapeHtml(data.message).replace(/\r\n|\n|\r/g, "<br />");
   const detailRows = rows.map(
@@ -959,7 +928,7 @@ async function sendViaResend(data, csrfToken) {
       from,
       to: [toEmail],
       replyTo: data.email,
-      subject: data.subject,
+      subject: contactEmailSubject(data),
       text,
       html
     },
@@ -973,6 +942,11 @@ async function sendViaResend(data, csrfToken) {
 async function handler(req, res) {
   if (req.method !== "POST") {
     res.status(405).json({ error: "Method not allowed" });
+    return;
+  }
+  if (csrfSecretMissingInDeployment()) {
+    console.error("CSRF_SECRET is not set");
+    res.status(500).json({ error: "Contact form is unavailable" });
     return;
   }
   const origin = getHeader(req, "origin");
@@ -1036,12 +1010,19 @@ async function handler(req, res) {
   const sanitized = sanitizeContactFormData(secureData);
   try {
     await sendViaResend(sanitized, csrfToken);
+    recordAttempt(fingerprint, false);
     res.status(200).json({ success: true });
   } catch (error) {
+    recordAttempt(fingerprint, false);
     console.error("Contact email failed", error);
     res.status(502).json({ error: "Email provider rejected the request" });
   }
 }
 export {
-  handler as default
+  checkRateLimit,
+  contactEmailSubject,
+  handler as default,
+  recordAttempt,
+  renderEnquiryHtml,
+  resetContactRateLimit
 };

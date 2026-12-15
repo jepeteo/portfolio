@@ -14,18 +14,20 @@ describe("Hero CTA accessibility", () => {
     )
 
     const requestCta = screen.getByRole("link", {
-      name: /i need help with a website/i,
+      name: /discuss an engineering contract/i,
     })
     const projectsCta = screen.getByRole("link", {
-      name: /see selected projects/i,
+      name: /view selected work/i,
     })
 
-    expect(requestCta).toHaveAttribute("href", "/contact")
-    expect(projectsCta).toHaveAttribute("href", "/projects")
-    expect(screen.getByRole("link", { name: /^contact$/i })).toHaveAttribute(
+    expect(requestCta).toHaveAttribute(
       "href",
-      "/contact"
+      "/contact?type=engineering-contract"
     )
+    expect(projectsCta).toHaveAttribute("href", "/projects")
+    expect(
+      screen.getByRole("link", { name: /i need help with a website/i })
+    ).toHaveAttribute("href", "/contact")
     expect(
       screen.getByRole("link", { name: /emergency help/i })
     ).toHaveAttribute("href", "/services/emergency-website-help")

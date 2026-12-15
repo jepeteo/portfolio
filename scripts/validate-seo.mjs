@@ -294,12 +294,8 @@ function validatePrerender() {
     ) {
       errors.push("prerender: 404.html missing not-found title/copy")
     }
-    if (
-      html.includes(
-        'rel="canonical" href="https://www.theodorosmentis.com/"'
-      )
-    ) {
-      errors.push("prerender: 404.html must not use homepage canonical")
+    if (/rel="canonical"/i.test(html)) {
+      errors.push("prerender: 404.html must not include a canonical link")
     }
   }
 }

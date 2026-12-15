@@ -32,6 +32,7 @@ const CertificationsPage = preloadedLazy(
 const AboutPage = preloadedLazy("about", routeLoaders.about)
 const ContactPage = preloadedLazy("contact", routeLoaders.contact)
 const PrivacyPage = preloadedLazy("privacy", routeLoaders.privacy)
+const ImpressumPage = preloadedLazy("impressum", routeLoaders.impressum)
 const NotFoundPage = preloadedLazy("notFound", routeLoaders.notFound)
 
 if (process.env.NODE_ENV === "development") {
@@ -144,6 +145,14 @@ const App: React.FC = () => {
                   element={
                     <Page>
                       <PrivacyPage />
+                    </Page>
+                  }
+                />
+                <Route
+                  path="impressum"
+                  element={
+                    <Page>
+                      <ImpressumPage />
                     </Page>
                   }
                 />

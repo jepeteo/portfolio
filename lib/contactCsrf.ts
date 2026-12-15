@@ -22,12 +22,20 @@ const TOKEN_TTL_MS = 30 * 60 * 1000
 // of which instance handles the request. The HMAC + expiry add integrity and a
 // lifetime so tokens cannot be replayed indefinitely.
 //
-// CSRF_SECRET should be set in the deployment environment. A static fallback is
-// used otherwise so the feature keeps working, but the double-submit cookie is
-// what actually prevents forgery.
+// CSRF_SECRET must be set on Vercel. Production and preview fail closed
+// instead of signing tokens with a fallback that is present in this file.
+export function csrfSecretMissingInDeployment(): boolean {
+  if (process.env.CSRF_SECRET) return false
+  const vercelEnv = process.env.VERCEL_ENV
+  return vercelEnv === "production" || vercelEnv === "preview"
+}
+
 function getSecret(): string {
+  if (process.env.CSRF_SECRET) return process.env.CSRF_SECRET
+  if (csrfSecretMissingInDeployment()) {
+    throw new Error("CSRF_SECRET is not set")
+  }
   return (
-    process.env.CSRF_SECRET ||
     process.env.PUBLIC_SITE_ORIGIN ||
     "tm-portfolio-contact-csrf-fallback-secret"
   )

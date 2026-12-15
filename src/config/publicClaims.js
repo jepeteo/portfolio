@@ -29,6 +29,12 @@ export const CLINIC_STATUS =
 export const CLINIC_PAGE_DESCRIPTION =
   "Staff-only multi-tenant clinic management platform, currently in pre-launch (launch readiness). Screens and the live URL are not published."
 
+export const RESPONSE_COPY = "I reply as soon as I can."
+export const NO_SECRETS_COPY =
+  "Never send passwords or secrets through this form or by email; access is arranged separately."
+
+export const TECHVERSE_URL = "https://techverse.agency"
+
 export const APPROVED_SAME_AS = [
   "https://github.com/jepeteo",
   "https://www.linkedin.com/in/thmentis/",
