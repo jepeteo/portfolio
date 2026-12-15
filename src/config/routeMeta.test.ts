@@ -42,7 +42,8 @@ describe("buildRouteJsonLd", () => {
 
     expect(mtxApp).toBeTruthy()
     expect(stoneyWork).toBeTruthy()
-    expect(mtxApp?.description).toContain("Private Next.js clinic")
+    expect(mtxApp?.description).toContain("pre-launch")
+    expect(String(mtxApp?.description).toLowerCase()).not.toContain("production")
     expect(stoneyWork?.description).toContain("WordPress holiday-let website")
     expect(JSON.stringify(mtx).includes("AggregateRating")).toBe(false)
   })

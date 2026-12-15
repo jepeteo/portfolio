@@ -1,5 +1,8 @@
 // Global JSON-LD entity graph. Plain ESM for prerender + React imports.
-// Keep name, email, LinkedIn, and jobTitle in sync with src/config/site.ts.
+// Person and ProfessionalService are defined only here. Route JSON-LD merges this graph.
+// areaServed, sameAs, and career wording come from publicClaims.js.
+
+import { APPROVED_SAME_AS, WORK_MODE } from "../../config/publicClaims.js"
 
 const SITE_URL = "https://www.theodorosmentis.com"
 const SITE_EMAIL = "contact@theodorosmentis.com"
@@ -35,10 +38,7 @@ const person = {
     width: 800,
     height: 800,
   },
-  sameAs: [
-    "https://github.com/jepeteo",
-    "https://www.linkedin.com/in/thmentis/",
-  ],
+  sameAs: APPROVED_SAME_AS,
   jobTitle: "Senior Full-Stack Engineer",
   description:
     "Senior full-stack engineer who builds and rescues reliable digital systems. WordPress, WooCommerce, React, infrastructure and automation. Berlin-based, expanding into fintech.",
@@ -72,7 +72,7 @@ const professionalService = {
   email: SITE_EMAIL,
   priceRange: "€€",
   provider: { "@id": PERSON_ID },
-  areaServed: { "@type": "Place", name: "Worldwide (remote)" },
+  areaServed: { "@type": "Place", name: WORK_MODE },
   address: {
     "@type": "PostalAddress",
     addressCountry: "DE",

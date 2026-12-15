@@ -1,9 +1,15 @@
 import { wordpressProjects, webProjects, reactShowcaseProjects } from "./projects"
 import { publicFacingDescription } from "./projectMetaDescription.js"
+import { MTX_CARD_DESCRIPTION } from "../config/publicClaims.js"
 import type { Project } from "../types"
 import type { ReactShowcaseProject, WebProject } from "./projects"
 
-export type ProjectOwnership = "client" | "personal" | "employer" | "open-source"
+export type ProjectOwnership =
+  | "client"
+  | "personal"
+  | "employer"
+  | "open-source"
+  | "own-company"
 
 export type ProjectDomain =
   | "e-commerce"
@@ -35,6 +41,7 @@ const TAXONOMY_LABELS: Record<string, string> = {
   "open-source": "Open source",
   "web-app": "Web app",
   "full-stack": "Full-Stack",
+  "own-company": "Own company",
 }
 
 export const projectTaxonomyLabel = (value: string) =>
@@ -196,17 +203,20 @@ export const normalizeWordPressProject = (
 
 export const normalizeWebProject = (project: WebProject): NormalizedProject => {
   const ownership: ProjectOwnership =
-    project.type === "personal"
-      ? project.githubUrl
-        ? "open-source"
-        : "personal"
-      : "client"
+    project.type === "own-company"
+      ? "own-company"
+      : project.type === "personal"
+        ? project.githubUrl
+          ? "open-source"
+          : "personal"
+        : "client"
 
   return {
     id: project.id,
     slug: project.id,
     title: project.title,
-    description: project.description,
+    description:
+      project.id === "mtx-studio" ? MTX_CARD_DESCRIPTION : project.description,
     url: project.url,
     githubUrl: project.githubUrl,
     ownership,

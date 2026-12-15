@@ -1,5 +1,5 @@
 import React from "react"
-import { Users, Activity, Briefcase, Code } from "lucide-react"
+import { Activity, Briefcase, Code } from "lucide-react"
 import { ExperienceStats } from "../../../hooks/useExperienceData"
 import { Tooltip } from "../../ui/Tooltip"
 import { site } from "../../../config/site"
@@ -16,9 +16,7 @@ interface ExperienceStatsProps {
   isDark: boolean
 }
 
-export const ExperienceStatsComponent: React.FC<ExperienceStatsProps> = ({
-  stats,
-}) => {
+export const ExperienceStatsComponent: React.FC<ExperienceStatsProps> = () => {
   const statItems: StatItem[] = [
     {
       icon: Activity,
@@ -27,13 +25,8 @@ export const ExperienceStatsComponent: React.FC<ExperienceStatsProps> = ({
     },
     {
       icon: Briefcase,
-      label: "Projects Delivered",
+      label: "Websites built or maintained",
       value: site.stats.projectCountLabel,
-    },
-    {
-      icon: Users,
-      label: "Clients Served",
-      value: site.stats.clientCountLabel,
     },
     {
       icon: Code,
@@ -60,7 +53,7 @@ export const ExperienceStatsComponent: React.FC<ExperienceStatsProps> = ({
 
   return (
     <div className="mb-12">
-      <div className="mb-6 grid grid-cols-2 gap-6 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-6 lg:grid-cols-3">
         {statItems.map((item, index) =>
           item.tooltip ? (
             <Tooltip key={index} content={item.tooltip}>
@@ -79,8 +72,7 @@ export const ExperienceStatsComponent: React.FC<ExperienceStatsProps> = ({
               Experience breakdown
             </div>
             <div className="text-lg font-bold text-[var(--v2-text)]">
-              {stats.employmentYears}+ years employment • {stats.freelanceYears}+
-              years freelance
+              {site.yearsSentence}
             </div>
           </div>
 

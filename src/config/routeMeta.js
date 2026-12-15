@@ -4,6 +4,10 @@
 
 import { faqPageSchema } from "../content/homeFaq.js"
 import { siteGraph } from "../content/schemas/siteGraph.js"
+import {
+  CLINIC_PAGE_DESCRIPTION,
+  WORK_MODE,
+} from "./publicClaims.js"
 
 export const SITE_URL = "https://www.theodorosmentis.com"
 export const SITE_EMAIL = "contact@theodorosmentis.com"
@@ -39,7 +43,7 @@ function serviceJsonLd({ path, name, description, serviceType }) {
     description,
     url: `${SITE_URL}${path}`,
     provider: personRef,
-    areaServed: { "@type": "Place", name: "Worldwide (remote)" },
+    areaServed: { "@type": "Place", name: WORK_MODE },
     serviceType,
   }
 }
@@ -205,8 +209,7 @@ export const routeMeta = {
   },
   "/projects/mtx-clinic-app": {
     title: "MTX Clinic App | Theodoros Mentis",
-    description:
-      "Private Next.js clinic operations application for appointments, client records and structured daily workflows, designed and built by Theodoros Mentis.",
+    description: CLINIC_PAGE_DESCRIPTION,
     canonicalPath: "/projects/mtx-clinic-app",
     ogType: "article",
     jsonLd: [
@@ -214,8 +217,7 @@ export const routeMeta = {
         "@type": "SoftwareApplication",
         "@id": `${SITE_URL}/projects/mtx-clinic-app#work`,
         name: "MTX Clinic App",
-        description:
-          "Private Next.js clinic operations application for appointments, client records and structured daily workflows, designed and built by Theodoros Mentis.",
+        description: CLINIC_PAGE_DESCRIPTION,
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web",
         author: personRef,

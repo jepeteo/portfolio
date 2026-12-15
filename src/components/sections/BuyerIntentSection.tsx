@@ -11,7 +11,7 @@ const intents = [
     id: "intent-wordpress",
     title: "WordPress / WooCommerce",
     description:
-      "Conversion-focused websites, e-commerce stores, and long-term WordPress support. See 120+ live client sites.",
+      "Conversion-focused websites, e-commerce stores, and long-term WordPress support.",
     href: "#projects",
     cta: "See WordPress projects",
     icon: Wrench,

@@ -131,7 +131,12 @@ const WebProjectGrid: React.FC<WebProjectGridProps> = ({ type }) => {
                     v2Chip
                   )}
                 >
-                  {project.type === "client" ? (
+                  {project.type === "own-company" ? (
+                    <>
+                      <Globe className="mr-1 h-3 w-3" aria-hidden="true" />
+                      Own company
+                    </>
+                  ) : project.type === "client" ? (
                     <>
                       <Globe className="mr-1 h-3 w-3" aria-hidden="true" />
                       Client Work

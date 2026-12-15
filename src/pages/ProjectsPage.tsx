@@ -21,9 +21,8 @@ const ProjectsPage: React.FC = () => {
         subtitle="Explore selected client delivery, product work and technical experiments by domain, role and technology."
       />
       <p className="container mx-auto max-w-6xl px-6 pb-8 text-sm text-[var(--v2-muted)]">
-        {site.stats.projectCountLabel} is the total number of projects
-        delivered. {publicCount} are currently documented in this public
-        archive.
+        {site.stats.projectCountPhrase}. {publicCount} are currently
+        documented in this public archive.
       </p>
       <section className="container mx-auto max-w-6xl px-6 pb-10">
         <h2 className="mb-4 font-display text-2xl font-bold tracking-tight text-[var(--v2-text)]">

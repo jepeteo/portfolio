@@ -121,7 +121,7 @@ export function listPublicProjectPages() {
     {
       title: "MTX Clinic App",
       description:
-        "Private Next.js clinic operations app for appointments, records and staff workflows.",
+        "Staff-only multi-tenant clinic management platform in pre-launch (launch readiness).",
     },
     CASE_STUDY_SOURCE
   )

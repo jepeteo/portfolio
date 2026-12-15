@@ -69,12 +69,22 @@ const CaseStudyCard: React.FC<CaseStudyCardProps> = ({ study, index }) => {
               </dt>
               <dd className="mt-1 text-[var(--v2-muted)]">{study.approach}</dd>
             </div>
-            <div>
-              <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--v2-soft)]">
-                Outcome
-              </dt>
-              <dd className="mt-1 text-[var(--v2-muted)]">{study.outcome}</dd>
-            </div>
+            {study.status ? (
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--v2-soft)]">
+                  Status
+                </dt>
+                <dd className="mt-1 text-[var(--v2-muted)]">{study.status}</dd>
+              </div>
+            ) : null}
+            {study.outcome ? (
+              <div>
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--v2-soft)]">
+                  Outcome
+                </dt>
+                <dd className="mt-1 text-[var(--v2-muted)]">{study.outcome}</dd>
+              </div>
+            ) : null}
           </dl>
 
           <div className="mt-4 flex flex-wrap gap-2">

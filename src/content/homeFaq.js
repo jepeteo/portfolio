@@ -1,5 +1,7 @@
 // FAQ content shared by routeMeta (prerender) and HomeFAQ component.
 
+import { PROJECT_COUNT_PHRASE, YEARS_SENTENCE } from "../config/publicClaims.js"
+
 export const homeFaq = [
   {
     question: "What technologies does Theodoros Mentis specialize in?",
@@ -9,7 +11,7 @@ export const homeFaq = [
   {
     question: "How many projects has Theodoros Mentis completed?",
     answer:
-      "18+ years of professional web work across 390+ projects and 172+ clients: WordPress builds, WooCommerce stores, React applications, and production support.",
+      `${YEARS_SENTENCE} ${PROJECT_COUNT_PHRASE}: WordPress builds, WooCommerce stores, React applications, and production support.`,
   },
   {
     question: "What types of projects does Theodoros Mentis work on?",

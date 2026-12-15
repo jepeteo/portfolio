@@ -14,7 +14,6 @@ import {
   Mail,
   Target,
   Zap,
-  Users,
   Monitor,
   Server,
   Database,
@@ -135,7 +134,7 @@ const Bio: React.FC = () => {
   >("about")
 
   const bioContent = {
-    intro: `I am a ${site.title} with ${site.stats.yearsExperienceLabel} years of end-to-end ownership across WordPress, WooCommerce, React, PHP, databases, and Linux hosting. Originally from Greece, I now work from Berlin: diagnosing production issues, repairing what broke, and building systems that stay maintainable.`,
+    intro: `I am a ${site.title}. ${site.yearsSentence} Originally from Greece, I now work from Berlin: diagnosing production issues, repairing what broke, and building systems that stay maintainable.`,
 
     passion: `The work that matters is the unglamorous layer: DNS, SSL, email, performance, technical SEO, and the last mile of a site that has to take enquiries or orders. I take a problem from the browser to the server and leave a clear record of what changed.`,
 
@@ -150,16 +149,10 @@ const Bio: React.FC = () => {
       color: "blue",
     },
     {
-      label: "Projects Delivered",
+      label: "Websites built or maintained",
       value: site.stats.projectCountLabel,
       icon: Code2,
       color: "green",
-    },
-    {
-      label: "Clients Served",
-      value: site.stats.clientCountLabel,
-      icon: Users,
-      color: "purple",
     },
     { label: "Technologies", value: "20+", icon: Monitor, color: "orange" },
   ]
@@ -269,12 +262,12 @@ const Bio: React.FC = () => {
       variant="muted"
       eyebrow="About me"
       title="The developer behind the work"
-      subtitle={`${site.stats.yearsExperienceLabel} years fixing, improving and building web systems for real businesses.`}
+      subtitle={site.yearsSentence}
       className={`transition-all duration-1000 ${
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
       }`}
     >
-      <div className="mb-16 grid grid-cols-2 gap-6 md:grid-cols-4">
+      <div className="mb-16 grid grid-cols-2 gap-6 md:grid-cols-3">
         {stats.map((stat, index) => (
           <StatsCard key={`stats-${stat.label}`} stat={stat} index={index} />
         ))}
@@ -306,7 +299,7 @@ const Bio: React.FC = () => {
               <div className="relative m-auto mb-2 w-32 rounded-full border border-[var(--v2-ok)]/30 bg-[var(--v2-ok)]/15 px-2 py-1 text-xs font-medium text-[var(--v2-ok)]">
                 <div className="flex items-center justify-around gap-1">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--v2-ok)]" />
-                  Available
+                  {site.availability}
                 </div>
               </div>
 
@@ -319,7 +312,7 @@ const Bio: React.FC = () => {
 
               <div className="mb-6 flex items-center justify-center gap-2 text-sm text-[var(--v2-muted)]">
                 <MapPin className="h-4 w-4" />
-                {site.location.label}
+                {site.workMode}
               </div>
             </div>
 
@@ -334,7 +327,7 @@ const Bio: React.FC = () => {
                 <div className="font-display text-2xl font-bold tracking-tight text-[var(--v2-text)]">
                   {site.stats.projectCountLabel}
                 </div>
-                <div className="text-sm text-[var(--v2-muted)]">Projects</div>
+                <div className="text-sm text-[var(--v2-muted)]">Websites</div>
               </div>
             </div>
 

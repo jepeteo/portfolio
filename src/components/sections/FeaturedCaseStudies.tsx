@@ -19,7 +19,7 @@ const FeaturedCaseStudies: React.FC = () => (
         titleId="featured-case-studies-heading"
         label="Work"
         title="Featured case studies"
-        copy="Selected work shown by problem, implementation and practical outcome."
+        copy="Selected work shown by problem, implementation and current status."
       />
 
       <div className="grid min-w-0 gap-8 md:grid-cols-2">

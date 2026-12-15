@@ -33,7 +33,7 @@ How to add records without inventing jobs, certificates, or outcomes.
 
 ## Identity counts
 
-Career claims (`18+` / `390+` / `172+`) live in [`src/config/site.ts`](src/config/site.ts). Do not mix them with archive lengths (WordPress JSON count, schema subset, or project blurbs).
+Career claims live in [`src/config/publicClaims.js`](src/config/publicClaims.js) and are re-exported by [`src/config/site.ts`](src/config/site.ts). The approved total is `16+` (professional web work since 2010) and `400+ websites built or maintained`. There is no public client-count claim. Do not mix these with archive lengths (WordPress JSON count, schema subset, or per-role durations).
 
 ## Remaining confirmations
 
