@@ -119,7 +119,7 @@ export function listPublicProjectPages() {
     bySlug,
     "mtx-clinic-app",
     {
-      title: "MTX Clinic App",
+      title: "Plinical",
       description:
         "Staff-only multi-tenant clinic management platform in pre-launch (launch readiness).",
     },

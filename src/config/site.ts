@@ -56,7 +56,7 @@ export const site = {
   mtxRelationship: MTX_RELATIONSHIP_COPY,
   mtxCardDescription: MTX_CARD_DESCRIPTION,
   cvPath: "/cv/Theodoros-Mentis-CV.pdf",
-  cvDownloadName: "Theodoros_Mentis_CV.pdf",
+  cvDownloadName: "Theodoros_Mentis_CV_EN.pdf",
   stats: {
     yearsExperience: YEARS_EXPERIENCE,
     yearsExperienceLabel: YEARS_LABEL,

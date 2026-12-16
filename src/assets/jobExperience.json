@@ -1,5 +1,23 @@
 [
     {
+        "title": "Co-founder & Technical Director",
+        "company": "MTX Studio Ltd",
+        "location": "Remote from Berlin, Germany",
+        "from": "07-2024",
+        "to": "Present",
+        "description": "Co-founded and lead the technical side of MTX Studio Ltd, a UK-registered web studio offering custom web design and managed hosting, remote from Berlin. Built Plinical, a multi-tenant clinic management SaaS: a staff-only internal system with role-aware views for day-to-day clinic operations.",
+        "keyResponsibilities": [
+            "Co-founded and lead the technical side of MTX Studio Ltd, a UK web studio offering custom web design and managed hosting",
+            "Built Plinical, a staff-only multi-tenant clinic management platform with role-aware views (Next.js, TypeScript, Tailwind, role-based access; pre-launch)"
+        ],
+        "technologies": [
+            "Next.js",
+            "TypeScript",
+            "Tailwind",
+            "Role-based access"
+        ]
+    },
+    {
         "title": "Senior Full Stack Web Developer",
         "company": "Freelancer",
         "location": "Berlin, Germany (Remote)",
@@ -14,12 +32,6 @@
             "Provide ongoing technical support and maintenance services",
             "Server administration on CentOS/AlmaLinux with WHM/cPanel/Plesk",
             "Modern development with Laravel, React, and Python frameworks"
-        ],
-        "achievements": [
-            "Successfully delivered 100+ custom WordPress projects",
-            "Maintained 99% uptime across client hosting infrastructure",
-            "Reduced average site loading times by 65% through optimization",
-            "Built long-term relationships with 50+ satisfied clients"
         ],
         "technologies": [
             "WordPress",
@@ -55,12 +67,6 @@
             "Linux server management and SSL certificate administration",
             "Malware removal and security hardening"
         ],
-        "achievements": [
-            "Successfully integrated 15+ e-commerce platforms with payment gateways",
-            "Achieved WCAG 2.0 AA compliance on 100% of accessibility projects",
-            "Completed 25+ server migrations with zero downtime",
-            "Resolved 200+ technical support tickets with 98% satisfaction rate"
-        ],
         "technologies": [
             "WordPress",
             "WooCommerce",
@@ -92,12 +98,6 @@
             "SEO strategy development and execution",
             "Google Analytics integration and traffic analysis"
         ],
-        "achievements": [
-            "Successfully overhauled company website with 300% performance improvement",
-            "Developed and deployed 5+ custom CRM solutions",
-            "Managed hosting infrastructure serving 10,000+ daily visitors",
-            "Achieved 95% client retention rate through quality delivery"
-        ],
         "technologies": [
             "WordPress",
             "WooCommerce",
@@ -128,10 +128,7 @@
             "Customer relationship management"
         ],
         "achievements": [
-            "Developed comprehensive B2B e-commerce solution from scratch",
-            "Implemented automated inventory management reducing manual work by 80%",
-            "Streamlined order processing workflow improving efficiency by 60%",
-            "Successfully managed product catalog of 1000+ items"
+            "Developed comprehensive B2B e-commerce solution from scratch"
         ],
         "technologies": [
             "WordPress",
@@ -160,12 +157,6 @@
             "Technical support and troubleshooting services",
             "Regular backup implementation and maintenance",
             "Performance optimization and stability monitoring"
-        ],
-        "achievements": [
-            "Successfully managed hosting for 50+ client websites",
-            "Achieved 99.5% server uptime through proactive monitoring",
-            "Developed expertise across 5+ different CMS platforms",
-            "Resolved 500+ technical support requests with high satisfaction"
         ],
         "technologies": [
             "PHP",
@@ -196,10 +187,7 @@
             "Store operations management and oversight"
         ],
         "achievements": [
-            "Maintained 100% system availability during business hours",
-            "Implemented robust security system preventing malware infections",
-            "Provided technical support to 100+ daily customers",
-            "Optimized network performance reducing connection issues by 90%"
+            "Implemented robust security system preventing malware infections"
         ],
         "technologies": [
             "Windows Administration",
@@ -227,9 +215,6 @@
             "Store management and operational oversight"
         ],
         "achievements": [
-            "Maintained 99% network uptime over 2+ year period",
-            "Successfully protected systems from malware with zero infections",
-            "Trained and supported 200+ customers on system usage",
             "Implemented efficient backup system preventing data loss"
         ],
         "technologies": [
@@ -258,7 +243,6 @@
             "Computer system performance monitoring"
         ],
         "achievements": [
-            "Successfully maintained 20+ computer systems with minimal downtime",
             "Implemented effective security measures preventing system compromises",
             "Provided reliable technical support building strong customer relationships",
             "Gained foundational expertise in system administration and networking"

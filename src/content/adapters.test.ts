@@ -32,9 +32,21 @@ describe("experience model", () => {
     const freelance = jobs.find((job) => job.company === "Freelancer")
     const globalTouch = jobs.find((job) => job.company === "Global Touch")
 
+    const mtx = jobs.find((job) => job.company === "MTX Studio Ltd")
+
     expect(freelance?.id).toBe("freelancer-01-2011")
     expect(freelance?.employmentType).toBe("freelance")
     expect(freelance?.current).toBe(true)
+    expect(mtx?.title).toBe("Co-founder & Technical Director")
+    expect(mtx?.from).toBe("07-2024")
+    expect(mtx?.to).toBe("Present")
+    expect(mtx?.current).toBe(true)
+    expect(mtx?.workMode).toBe("remote")
+    expect(mtx?.employmentType).toBe("full-time")
+    expect(
+      jobs.filter((job) => job.current).map((job) => job.company).sort()
+    ).toEqual(["Freelancer", "MTX Studio Ltd"])
+    expect(JSON.stringify(jobs)).not.toMatch(/50\+ satisfied clients|99% uptime|99\.5%|98% satisfaction/)
     expect(globalTouch?.financialDomains).toEqual(["payments"])
     expect(globalTouch?.overlapsFreelance).toBe(true)
     expect(jobIdFor({ company: "Example Bank", from: "09-2026" })).toBe(

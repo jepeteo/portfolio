@@ -72,7 +72,7 @@ export const featuredCaseStudies: CaseStudy[] = [
   },
   {
     id: "mtx-clinic-app",
-    title: "MTX Clinic App",
+    title: "Plinical",
     label: "Web App",
     confidential: true,
     projectType: CLINIC_PROJECT_TYPE,
