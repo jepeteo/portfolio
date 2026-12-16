@@ -134,7 +134,7 @@ const Bio: React.FC = () => {
   >("about")
 
   const bioContent = {
-    intro: `I am a ${site.title}. ${site.yearsSentence} Originally from Greece, I now work from Berlin: diagnosing production issues, repairing what broke, and building systems that stay maintainable.`,
+    intro: `I am Theodoros (Teo) Mentis, a Berlin-based senior full-stack engineer with 16+ years of professional experience and 400+ websites built or maintained. I have worked with WordPress since 2007 and cover the full stack, from custom themes, plugins and WooCommerce to React/Next.js, Linux hosting, DNS, email and technical SEO, including running multi-server hosting for Greekonline.gr and GlobalTouch. I co-founded MTX Studio Ltd in 2024, where I build Plinical, a multi-tenant clinic SaaS, and I am available for selected contract work.`,
 
     passion: `The work that matters is the unglamorous layer: DNS, SSL, email, performance, technical SEO, and the last mile of a site that has to take enquiries or orders. I take a problem from the browser to the server and leave a clear record of what changed.`,
 

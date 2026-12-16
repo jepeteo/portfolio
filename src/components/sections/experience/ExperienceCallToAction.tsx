@@ -30,6 +30,7 @@ export const ExperienceCallToAction: React.FC<
 
         <a
           href={site.cvPath}
+          download={site.cvDownloadName}
           target="_blank"
           rel="noopener noreferrer"
           className={v2SecondaryButton}

@@ -55,6 +55,7 @@ describe("site identity", () => {
       site.social.linkedin,
     ])
     expect(site.cvPath).toBe("/cv/Theodoros-Mentis-CV.pdf")
+    expect(site.cvDownloadName).toBe("Theodoros_Mentis_CV_EN.pdf")
   })
 
   it("keeps owner-approved career claims as a single source of truth", () => {

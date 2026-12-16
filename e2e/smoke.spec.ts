@@ -92,7 +92,7 @@ test("known routes return HTTP 200 with route-specific static meta", async ({
     },
     {
       path: "/projects/mtx-clinic-app",
-      title: /MTX Clinic App/,
+      title: /Plinical/,
       robots: /index/i,
     },
     {

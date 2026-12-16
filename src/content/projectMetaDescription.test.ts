@@ -10,7 +10,7 @@ describe("projectPageMetaDescription", () => {
     expect(
       projectPageMetaDescription({
         slug: "mtx-clinic-app",
-        title: "MTX Clinic App",
+        title: "Plinical",
         description: "A different sentence.",
         routeDescription:
           "Staff-only multi-tenant clinic management platform in pre-launch.",

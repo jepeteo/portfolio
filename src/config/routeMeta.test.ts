@@ -41,6 +41,10 @@ describe("buildRouteJsonLd", () => {
     const stoneyWork = stoney.find((node) => node["@type"] === "CreativeWork")
 
     expect(mtxApp).toBeTruthy()
+    expect(mtxApp?.name).toBe("Plinical")
+    expect(JSON.stringify(mtx)).not.toContain("MTX Clinic App")
+    expect(JSON.stringify(graphOf("/projects"))).toContain("Plinical")
+    expect(JSON.stringify(graphOf("/engineering"))).toContain("Plinical")
     expect(stoneyWork).toBeTruthy()
     expect(mtxApp?.description).toContain("pre-launch")
     expect(String(mtxApp?.description).toLowerCase()).not.toContain("production")

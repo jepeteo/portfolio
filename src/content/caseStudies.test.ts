@@ -28,6 +28,8 @@ describe("featured case studies", () => {
       (study) => study.id === "stoney-holiday-lets"
     )
 
+    expect(mtx?.title).toBe("Plinical")
+    expect(mtx?.id).toBe("mtx-clinic-app")
     expect(mtx?.confidential).toBe(true)
     expect(mtx?.url).toBeUndefined()
     expect(mtx?.outcome).toBeUndefined()

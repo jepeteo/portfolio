@@ -190,7 +190,7 @@ export const routeMeta = {
           {
             "@type": "ListItem",
             position: 1,
-            name: "MTX Clinic App",
+            name: "Plinical",
             url: `${SITE_URL}/projects/mtx-clinic-app`,
           },
           {
@@ -208,7 +208,7 @@ export const routeMeta = {
     ],
   },
   "/projects/mtx-clinic-app": {
-    title: "MTX Clinic App | Theodoros Mentis",
+    title: "Plinical | Theodoros Mentis",
     description: CLINIC_PAGE_DESCRIPTION,
     canonicalPath: "/projects/mtx-clinic-app",
     ogType: "article",
@@ -216,7 +216,7 @@ export const routeMeta = {
       {
         "@type": "SoftwareApplication",
         "@id": `${SITE_URL}/projects/mtx-clinic-app#work`,
-        name: "MTX Clinic App",
+        name: "Plinical",
         description: CLINIC_PAGE_DESCRIPTION,
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web",
@@ -225,7 +225,7 @@ export const routeMeta = {
       breadcrumb([
         { name: "Home", path: "/" },
         { name: "Projects", path: "/projects" },
-        { name: "MTX Clinic App", path: "/projects/mtx-clinic-app" },
+        { name: "Plinical", path: "/projects/mtx-clinic-app" },
       ]),
     ],
   },
@@ -271,7 +271,7 @@ export const routeMeta = {
           {
             "@type": "ListItem",
             position: 1,
-            name: "MTX Clinic App",
+            name: "Plinical",
             url: `${SITE_URL}/projects/mtx-clinic-app`,
           },
           {
