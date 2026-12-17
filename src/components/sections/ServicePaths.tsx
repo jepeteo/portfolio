@@ -35,9 +35,9 @@ const ServicePaths: React.FC = () => (
     <div className="container relative z-10 mx-auto max-w-6xl px-6">
       <V2SectionHead
         titleId="service-paths-heading"
-        label="Services"
-        title="Three ways in."
-        copy="Pick the closest path. The full catalogue and emergency route stay on the services page."
+        label="Commercial services"
+        title="Website and technical support."
+        copy="Rescue, improvement, and ongoing care for business websites."
       />
       <ul className="grid gap-4 md:grid-cols-3">
         {paths.map((path) => (

@@ -1,4 +1,5 @@
 import {
+  CLINIC_BOUNDARY,
   CLINIC_PROJECT_TYPE,
   CLINIC_STATUS,
 } from "../config/publicClaims.js"
@@ -52,6 +53,22 @@ export const projectImageSizes =
  */
 export const featuredCaseStudies: CaseStudy[] = [
   {
+    id: "mtx-clinic-app",
+    title: "Plinical",
+    label: "Web App",
+    projectType: CLINIC_PROJECT_TYPE,
+    status: CLINIC_STATUS,
+    problem:
+      "Clinic teams needed one staff-focused system for clinical and administrative work, instead of spreadsheets and disconnected tools.",
+    approach:
+      "Built a publicly launched, multi-tenant clinic management SaaS that centralizes those workflows for authenticated staff.",
+    stack: ["Next.js", "TypeScript", "Tailwind", "Role-based access"],
+    responsibility:
+      "Architecture and implementation of the multi-tenant clinic management platform.",
+    constraints: CLINIC_BOUNDARY,
+    sourceProjectId: "mtx-clinic-app",
+  },
+  {
     id: "stoney-holiday-lets",
     title: "Stoney Holiday Lets",
     label: "WordPress",
@@ -69,23 +86,6 @@ export const featuredCaseStudies: CaseStudy[] = [
     url: "https://www.stoneyholidaylets.co.uk/",
     imageSlug: "stoneyholidaylets",
     sourceProjectId: "stoney-holiday-lets",
-  },
-  {
-    id: "mtx-clinic-app",
-    title: "Plinical",
-    label: "Web App",
-    confidential: true,
-    projectType: CLINIC_PROJECT_TYPE,
-    status: CLINIC_STATUS,
-    problem:
-      "Clinic staff needed one internal system for day-to-day operations, instead of spreadsheets and disconnected tools.",
-    approach:
-      "Built a staff-only multi-tenant Next.js clinic management platform with role-aware views for the team that will use it.",
-    stack: ["Next.js", "TypeScript", "Tailwind", "Role-based access"],
-    responsibility:
-      "Design and implementation of the staff-only clinic management platform.",
-    constraints: "Staff-only. The application is not a public product.",
-    sourceProjectId: "mtx-clinic-app",
   },
 ]
 

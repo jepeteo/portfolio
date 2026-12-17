@@ -1,3 +1,4 @@
+import { FINTECH_SPECIALIZATION } from "../config/publicClaims.js"
 import { featuredCaseStudies } from "./caseStudies"
 import {
   allNormalizedProjects,
@@ -32,7 +33,7 @@ const mtxEntry: EngineeringEntry | null = mtxStudy
       track: "applications",
       href: `/projects/${mtxStudy.id}`,
       stack: mtxStudy.stack,
-      confidential: true,
+      confidential: Boolean(mtxStudy.confidential),
     }
   : null
 
@@ -89,9 +90,9 @@ export const fintechLearning = FINTECH_LEARNING_IDS.map((id) =>
 
 export const fintechPath = {
   title: "Fintech path",
-  body: "I am applying years of production problem-solving to automation, financial technology and more structured engineering environments. I document the work as that experience grows.",
+  body: FINTECH_SPECIALIZATION,
   roadmapHeading: "Current learning roadmap",
   roadmapBody:
-    "Focused learning and practical exploration supporting my move into financial systems and regulated engineering environments.",
+    "Focused learning and practical exploration while this specialization develops.",
   futureCategories: futureCertificateCategories,
 }

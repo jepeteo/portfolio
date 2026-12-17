@@ -5,10 +5,10 @@
         "location": "Remote from Berlin, Germany",
         "from": "07-2024",
         "to": "Present",
-        "description": "Co-founded and lead the technical side of MTX Studio Ltd, a UK-registered web studio offering custom web design and managed hosting, remote from Berlin. Built Plinical, a multi-tenant clinic management SaaS: a staff-only internal system with role-aware views for day-to-day clinic operations.",
+        "description": "Co-founded and lead the technical side of MTX Studio Ltd, a UK-registered web studio offering custom web design and managed hosting, remote from Berlin. Built Plinical, a publicly launched, staff-focused multi-tenant clinic management SaaS that centralizes clinical and administrative workflows.",
         "keyResponsibilities": [
             "Co-founded and lead the technical side of MTX Studio Ltd, a UK web studio offering custom web design and managed hosting",
-            "Built Plinical, a staff-only multi-tenant clinic management platform with role-aware views (Next.js, TypeScript, Tailwind, role-based access; pre-launch)"
+            "Built Plinical, a publicly launched, staff-focused multi-tenant clinic management SaaS (Next.js, TypeScript, Tailwind, role-based access)"
         ],
         "technologies": [
             "Next.js",

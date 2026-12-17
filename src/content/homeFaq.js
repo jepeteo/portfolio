@@ -6,17 +6,17 @@ export const homeFaq = [
   {
     question: "What technologies does Theodoros Mentis specialize in?",
     answer:
-      "WordPress, WooCommerce, React, TypeScript, PHP, DNS, email routing, technical SEO, and website performance. Work spans fixes, rebuilds, and ongoing support for business sites.",
+      "Full-stack application development, SaaS products, APIs and integrations, databases and infrastructure, security, performance, reliability, WordPress and WooCommerce engineering, and automation. Fintech and financial systems are a developing specialization.",
   },
   {
     question: "How many projects has Theodoros Mentis completed?",
     answer:
-      `${YEARS_SENTENCE} ${PROJECT_COUNT_PHRASE}: WordPress builds, WooCommerce stores, React applications, and production support.`,
+      `${YEARS_SENTENCE} ${PROJECT_COUNT_PHRASE}. The same practice covers React and Next.js applications and support for business websites.`,
   },
   {
     question: "What types of projects does Theodoros Mentis work on?",
     answer:
-      "Business websites, e-commerce stores, landing pages, site recoveries after updates, SEO migrations, DNS and email fixes, and performance improvements for agencies and small businesses.",
+      "SaaS products, business-critical web systems, API integrations, WordPress and WooCommerce engineering, and technical support for agencies and small businesses.",
   },
 ]
 

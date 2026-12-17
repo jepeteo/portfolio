@@ -42,7 +42,7 @@ const Footer: React.FC = memo(() => {
               {site.title}
             </p>
             <p className="mt-1 text-xs text-[var(--v2-soft)]">
-              Fixing, improving and building business websites
+              Applications, SaaS products, and business-critical websites.
             </p>
           </div>
 

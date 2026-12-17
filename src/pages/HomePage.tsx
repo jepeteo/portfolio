@@ -1,5 +1,9 @@
 import React, { Suspense, lazy, useEffect, useState } from "react"
 import Hero from "../components/sections/Hero"
+import {
+  homeBelowFoldOrder,
+  type HomeBelowFoldId,
+} from "../content/homeSectionOrder"
 import { useEnhancedSEO, defaultSEOConfig } from "../utils/enhancedSEO"
 
 const ProofHighlights = lazy(
@@ -23,16 +27,26 @@ const CertificationsPreview = lazy(
 )
 const ContactCTA = lazy(() => import("../components/sections/ContactCTA"))
 
+const belowFoldSections: Record<
+  HomeBelowFoldId,
+  React.LazyExoticComponent<React.FC>
+> = {
+  proof: ProofHighlights,
+  "featured-case-studies": FeaturedCaseStudies,
+  "engineering-direction": EngineeringDirection,
+  "service-paths": ServicePaths,
+  "experience-preview": ExperiencePreview,
+  process: ProcessSection,
+  "certificates-preview": CertificationsPreview,
+  "contact-cta": ContactCTA,
+}
+
 const HomeBelowFold: React.FC = () => (
   <>
-    <ProofHighlights />
-    <ServicePaths />
-    <FeaturedCaseStudies />
-    <EngineeringDirection />
-    <ProcessSection />
-    <ExperiencePreview />
-    <CertificationsPreview />
-    <ContactCTA />
+    {homeBelowFoldOrder.map((id) => {
+      const Section = belowFoldSections[id]
+      return <Section key={id} />
+    })}
   </>
 )
 

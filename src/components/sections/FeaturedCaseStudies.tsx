@@ -17,9 +17,9 @@ const FeaturedCaseStudies: React.FC = () => (
       <V2SectionHead
         layout="stacked"
         titleId="featured-case-studies-heading"
-        label="Work"
-        title="Featured case studies"
-        copy="Selected work shown by problem, implementation and current status."
+        label="Case studies"
+        title="Featured engineering case studies"
+        copy="Named work, with the problem, the implementation, and what can be shown in public."
       />
 
       <div className="grid min-w-0 gap-8 md:grid-cols-2">

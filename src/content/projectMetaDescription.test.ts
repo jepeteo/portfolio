@@ -13,10 +13,10 @@ describe("projectPageMetaDescription", () => {
         title: "Plinical",
         description: "A different sentence.",
         routeDescription:
-          "Staff-only multi-tenant clinic management platform in pre-launch.",
+          "Publicly launched, staff-focused clinic management SaaS that centralizes clinical and administrative workflows in a multi-tenant application.",
       })
     ).toBe(
-      "Staff-only multi-tenant clinic management platform in pre-launch."
+      "Publicly launched, staff-focused clinic management SaaS that centralizes clinical and administrative workflows in a multi-tenant application."
     )
   })
 

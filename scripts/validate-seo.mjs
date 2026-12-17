@@ -207,8 +207,14 @@ function validatePrerender() {
       if (html.includes('id="static-crawl-fallback"')) {
         errors.push("prerender: home should render content in #root, not the sr-only fallback")
       }
-      if (!html.includes("Featured case studies")) {
+      if (!html.includes("Featured engineering case studies")) {
         errors.push("prerender: home is missing below-fold case study content")
+      }
+      if (!html.includes("ENGINEERING PROFILE")) {
+        errors.push("prerender: home is missing the engineering profile console")
+      }
+      if (!html.includes('href="/contact?type=engineering-contract"')) {
+        errors.push("prerender: home is missing the engineering opportunity CTA")
       }
       if (html.includes('"@type": "FAQPage"')) {
         errors.push("prerender: home should not include FAQPage JSON-LD")
@@ -232,8 +238,14 @@ function validatePrerender() {
       if (!html.includes('"@type": "SoftwareApplication"')) {
         errors.push("prerender: MTX missing SoftwareApplication JSON-LD")
       }
-      if (!html.includes("currently in pre-launch (launch readiness)")) {
+      if (!html.includes("Publicly launched, staff-focused clinic management SaaS")) {
         errors.push("prerender: MTX missing authored description")
+      }
+      if (/pre-launch|launch readiness|not a public product/i.test(html)) {
+        errors.push("prerender: MTX still describes a pre-launch or non-public product")
+      }
+      if (!html.includes("customer data stay confidential")) {
+        errors.push("prerender: MTX missing the public/authenticated/confidential boundary")
       }
       if (!html.includes(OG_IMAGE)) {
         errors.push("prerender: MTX should keep generic social-card OG image")

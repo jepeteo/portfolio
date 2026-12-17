@@ -2,6 +2,7 @@
  * Collect public archive project slugs/titles for prerender shells.
  * Mirrors wordpressProjects / webProjects / reactShowcaseProjects ID rules.
  */
+import { CLINIC_PAGE_DESCRIPTION } from "../src/config/publicClaims.js"
 import myProjects from "../src/assets/myProjects.json" with { type: "json" }
 import clientProjects from "../src/assets/clientProjects.json" with { type: "json" }
 import personalProjects from "../src/assets/personalProjects.json" with { type: "json" }
@@ -120,8 +121,7 @@ export function listPublicProjectPages() {
     "mtx-clinic-app",
     {
       title: "Plinical",
-      description:
-        "Staff-only multi-tenant clinic management platform in pre-launch (launch readiness).",
+      description: CLINIC_PAGE_DESCRIPTION,
     },
     CASE_STUDY_SOURCE
   )

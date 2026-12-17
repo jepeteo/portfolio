@@ -6,6 +6,7 @@ import { faqPageSchema } from "../content/homeFaq.js"
 import { siteGraph } from "../content/schemas/siteGraph.js"
 import {
   CLINIC_PAGE_DESCRIPTION,
+  POSITIONING_DESCRIPTION,
   WORK_MODE,
 } from "./publicClaims.js"
 
@@ -54,8 +55,7 @@ function serviceJsonLd({ path, name, description, serviceType }) {
 export const routeMeta = {
   "/": {
     title: "Theodoros Mentis | Senior Full-Stack Engineer",
-    description:
-      "I build and rescue reliable digital systems. WordPress, WooCommerce, React, infrastructure and automation. Berlin-based, expanding into fintech.",
+    description: POSITIONING_DESCRIPTION,
     canonicalPath: "/",
     ogType: "website",
     jsonLd: [],
@@ -177,7 +177,7 @@ export const routeMeta = {
   "/projects": {
     title: "Projects and Case Studies | Theodoros Mentis",
     description:
-      "Client websites, WordPress and WooCommerce work, React apps, and technical rescues. Archive of delivered projects with filters and case studies.",
+      "Engineering case studies, client websites, WordPress and WooCommerce work, React apps, and technical support examples.",
     canonicalPath: "/projects",
     ogType: "website",
     jsonLd: [
@@ -258,7 +258,7 @@ export const routeMeta = {
   "/engineering": {
     title: "Engineering and Labs | Theodoros Mentis",
     description:
-      "React and TypeScript applications, internal tools, and technical experiments, separate from client WordPress delivery.",
+      "Applications, SaaS products, APIs, tools, and technical experiments from a Senior Full-Stack Engineer.",
     canonicalPath: "/engineering",
     ogType: "website",
     jsonLd: [
@@ -352,7 +352,7 @@ export const routeMeta = {
   "/about": {
     title: "About | Theodoros Mentis",
     description:
-      "Senior full-stack engineer based in Berlin. WordPress, WooCommerce, React, infrastructure, and a transition into fintech.",
+      "Berlin-based Senior Full-Stack Engineer for applications, SaaS products, APIs, WordPress, infrastructure, and a developing fintech focus.",
     canonicalPath: "/about",
     ogType: "profile",
     jsonLd: [

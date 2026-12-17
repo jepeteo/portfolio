@@ -6,27 +6,36 @@ import AnimatedTerminal from "../motion/AnimatedTerminal"
 import TiltCard from "../motion/TiltCard"
 import HeroSystemNodes from "./HeroSystemNodes"
 import { site } from "../../config/site"
+import {
+  EMPLOYMENT_ENQUIRY_COPY,
+  ENGINEERING_PROFILE_FOCUS,
+  ENGINEERING_PROFILE_LOCATION,
+} from "../../config/publicClaims.js"
 import { track } from "../../utils/track"
 
 const signals: { label: string; value: string }[] = [
-  { label: "Experience", value: `${site.stats.yearsExperienceLabel} yrs` },
-  { label: "Where", value: site.location.city },
-  { label: "Best for", value: "Fixes" },
-  { label: "Approach", value: "Clear" },
+  { label: "Role", value: site.title },
+  {
+    label: "Experience",
+    value: `${site.stats.yearsExperienceLabel} years`,
+  },
+  { label: "Focus", value: ENGINEERING_PROFILE_FOCUS },
+  { label: "Location", value: ENGINEERING_PROFILE_LOCATION },
 ]
 
 const terminalLines = [
-  { prompt: "$", text: "diagnose website_issue" },
-  { text: "✓ forms checked" },
-  { text: "✓ SEO risks mapped" },
-  { text: "✓ DNS / email reviewed" },
-  { text: "→ fixed quote before work starts" },
+  { prompt: "$", text: "engineering --focus" },
+  { text: "[OK] Application architecture" },
+  { text: "[OK] APIs and integrations" },
+  { text: "[OK] Security and reliability" },
+  { text: "[OK] Performance optimization" },
+  { text: "[OK] SaaS product development" },
 ]
 
 const heroHeadingClassName =
   "font-display text-[clamp(2.6rem,7vw,5.25rem)] font-extrabold leading-[0.95] tracking-tight text-[var(--v2-text)] [text-wrap:balance]"
 
-const IconWrench: React.FC = () => (
+const IconCode: React.FC = () => (
   <svg
     className="h-4 w-4"
     viewBox="0 0 24 24"
@@ -37,7 +46,8 @@ const IconWrench: React.FC = () => (
     strokeLinejoin="round"
     aria-hidden="true"
   >
-    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+    <path d="m8 8-4 4 4 4" />
+    <path d="m16 8 4 4-4 4" />
   </svg>
 )
 
@@ -59,7 +69,7 @@ const IconArrowRight: React.FC = () => (
 const HeroDiagnosticConsole: React.FC = () => (
   <TiltCard className="group h-full" enableGlow>
     <aside
-      aria-label="At a glance"
+      aria-label="Engineering profile"
       className="hero-console-shimmer relative h-full overflow-hidden rounded-3xl border border-[var(--v2-line-strong)] bg-[var(--v2-panel)] shadow-[var(--v2-shadow)] backdrop-blur-sm"
     >
       <div className="flex items-center justify-between gap-3 border-b border-[var(--v2-line)] px-5 py-4 font-mono text-xs text-[var(--v2-soft)]">
@@ -68,7 +78,7 @@ const HeroDiagnosticConsole: React.FC = () => (
           <span className="h-2.5 w-2.5 rounded-full bg-[var(--v2-soft)]/70" />
           <span className="h-2.5 w-2.5 rounded-full bg-[var(--v2-soft)]/70" />
         </span>
-        <span>portfolio://service-console</span>
+        <span>ENGINEERING PROFILE</span>
       </div>
 
       <div className="p-5">
@@ -84,8 +94,7 @@ const HeroDiagnosticConsole: React.FC = () => (
               {site.name}
             </p>
             <p className="m-0 text-sm text-[var(--v2-muted)]">
-              {site.title}: WordPress, WooCommerce, React,
-              technical SEO, hosting &amp; DNS.
+              Illustrative expertise labels.
             </p>
           </div>
         </div>
@@ -99,7 +108,7 @@ const HeroDiagnosticConsole: React.FC = () => (
               <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--v2-soft)]">
                 {s.label}
               </dt>
-              <dd className="m-0 mt-1.5 text-xl font-bold tracking-tight text-[var(--v2-text)]">
+              <dd className="m-0 mt-1.5 text-base font-bold leading-snug tracking-tight text-[var(--v2-text)]">
                 {s.value}
               </dd>
             </div>
@@ -109,8 +118,12 @@ const HeroDiagnosticConsole: React.FC = () => (
         <AnimatedTerminal
           lines={terminalLines}
           className="mt-3 overflow-hidden rounded-2xl border border-[var(--v2-line)] bg-[#020617] p-3 font-mono text-xs leading-relaxed text-[#d9f99d]"
-          ariaLabel="How a typical engagement starts"
+          ariaLabel="Illustrative engineering focus labels"
         />
+        <p className="sr-only">
+          These focus labels describe areas of practice. They are not live
+          monitoring results.
+        </p>
       </div>
     </aside>
   </TiltCard>
@@ -151,26 +164,26 @@ const Hero: React.FC = memo(() => {
                 {site.workMode}
               </li>
               <li className="inline-flex items-center rounded-full border border-[var(--v2-line)] bg-[var(--v2-panel)] px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--v2-muted)]">
-                WordPress · Woo · React · DNS
+                Open to employment enquiries
               </li>
             </ul>
 
             <div ref={slotRef} />
             {renderReactHeading ? (
               <h1 id="hero-heading" className={heroHeadingClassName}>
-                I build and rescue{" "}
+                {site.title} for{" "}
                 <span className="bg-[linear-gradient(120deg,var(--v2-brand),var(--v2-brand-2)_55%,var(--v2-acid))] bg-clip-text text-transparent">
-                  reliable digital systems.
+                  reliable software systems.
                 </span>
               </h1>
             ) : null}
 
             <p className="mt-5 max-w-xl text-lg text-[var(--v2-muted)] md:mt-7 md:text-xl">
-              {site.title}. {site.yearsSentence} WordPress, WooCommerce,
-              React, infrastructure and automation. Now expanding into fintech.
+              {site.name} builds full-stack applications, SaaS products, and
+              business-critical websites, including WordPress and WooCommerce.
             </p>
 
-            <div className="mt-6 flex flex-col gap-3 md:mt-8 md:flex-row md:flex-nowrap">
+            <div className="mt-6 flex flex-col gap-3 md:mt-8 md:flex-row md:flex-wrap">
               <Link
                 to="/contact?type=engineering-contract"
                 onClick={() =>
@@ -183,9 +196,27 @@ const Hero: React.FC = memo(() => {
                 }
                 className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--v2-acid)] px-6 py-3.5 font-bold tracking-tight text-[var(--v2-acid-ink)] shadow-[0_18px_48px_-12px_var(--v2-acid)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_56px_-10px_var(--v2-acid)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-acid)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-surface)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
-                <IconWrench />
-                Discuss an engineering contract
+                <IconCode />
+                Discuss an engineering opportunity
               </Link>
+              <Link
+                to="/engineering"
+                onClick={() =>
+                  track("cta_click", {
+                    brand: "theodorosmentis",
+                    offer: "engineering-work",
+                    cta_location: "home-hero",
+                    destination: "/engineering",
+                  })
+                }
+                className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--v2-line-strong)] bg-[var(--v2-panel)] px-6 py-3.5 font-bold tracking-tight text-[var(--v2-text)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--v2-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-surface)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              >
+                Explore my engineering work
+                <IconArrowRight />
+              </Link>
+            </div>
+
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <Link
                 to="/projects"
                 onClick={() =>
@@ -196,35 +227,34 @@ const Hero: React.FC = memo(() => {
                     destination: "/projects",
                   })
                 }
-                className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-full border border-[var(--v2-line-strong)] bg-[var(--v2-panel)] px-6 py-3.5 font-bold tracking-tight text-[var(--v2-text)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--v2-shadow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-surface)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[var(--v2-line-strong)] bg-[var(--v2-panel)] px-4 py-2 text-center text-sm font-bold tracking-tight text-[var(--v2-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-surface)] sm:px-5"
               >
-                View selected work
-                <IconArrowRight />
+                View portfolio projects
               </Link>
-            </div>
-
-            <div className="mt-3 flex gap-2">
               <Link
-                to="/contact"
+                to="/services"
                 onClick={() =>
                   track("cta_click", {
                     brand: "theodorosmentis",
                     offer: "website-help",
                     cta_location: "home-hero",
-                    destination: "/contact",
+                    destination: "/services",
                   })
                 }
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-[var(--v2-line-strong)] bg-[var(--v2-panel)] px-4 py-2 text-center text-sm font-bold tracking-tight text-[var(--v2-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-surface)] sm:flex-none sm:px-5"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[var(--v2-line-strong)] bg-[var(--v2-panel)] px-4 py-2 text-center text-sm font-bold tracking-tight text-[var(--v2-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-surface)] sm:px-5"
               >
-                I need help with a website
+                Website and technical support
               </Link>
               <Link
                 to="/services/emergency-website-help"
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-[var(--v2-line-strong)] bg-[var(--v2-panel)] px-4 py-2 text-center text-sm font-bold tracking-tight text-[var(--v2-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-surface)] sm:flex-none sm:px-5"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[var(--v2-line-strong)] bg-[var(--v2-panel)] px-4 py-2 text-center text-sm font-bold tracking-tight text-[var(--v2-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--v2-surface)] sm:px-5"
               >
-                Emergency help
+                Emergency website help
               </Link>
             </div>
+            <p className="mt-3 max-w-xl text-sm text-[var(--v2-muted)]">
+              {EMPLOYMENT_ENQUIRY_COPY}
+            </p>
           </div>
 
           <div className="min-w-0">
