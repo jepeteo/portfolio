@@ -15,7 +15,7 @@ Language: English
 Doctype: HTML5
 IDE: Visual Studio Code
 Technologies: React 18, TypeScript, Vite 7, Tailwind CSS 4, Framer Motion
-Analytics: Vercel Analytics, PostHog
+Analytics: Vercel Analytics
 Hosting: Vercel
 
 /* THANKS */
@@ -24,5 +24,4 @@ Vite Team
 Tailwind CSS Team
 Framer Motion Team
 Vercel Team
-PostHog Team
 Lucide Icons

@@ -433,9 +433,8 @@ class SEOManager {
   }
 
   optimizeCorewWebVitals() {
-    // Fonts are self-hosted via fontsource (no preloading needed) and the only
-    // third-party origin (PostHog) is already hinted in index.html. Nothing to
-    // add here at runtime; kept as a stable no-op hook for callers.
+    // Fonts are self-hosted via fontsource. Nothing to add here at runtime;
+    // kept as a stable no-op hook for callers.
   }
 }
 

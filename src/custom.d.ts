@@ -43,12 +43,6 @@ interface ImportMeta {
     MODE: string
     DEV: boolean
     PROD: boolean
-    VITE_ENABLE_MONITORING: string
-    VITE_PUBLIC_POSTHOG_KEY?: string
-    VITE_PUBLIC_POSTHOG_HOST?: string
-    VITE_ENABLE_POSTHOG?: string
-    VITE_POSTHOG_API_KEY?: string
-    VITE_POSTHOG_HOST?: string
     VITE_TURNSTILE_SITE_KEY?: string
   }
 }

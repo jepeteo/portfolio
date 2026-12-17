@@ -71,19 +71,16 @@ const PrivacyPage: React.FC = () => {
 
         <h2 className={sectionTitle}>Analytics</h2>
         <p className={copy}>
-          When analytics is enabled in production, PostHog loads from its EU
-          host (eu.i.posthog.com) after the page is idle. Persistence is
-          memory only: the site does not set a PostHog cookie and does not
-          write an analytics identifier to local storage. Events use the page
-          path, not the query string,
-          and they do not include your name, email, or message. The events are
-          call-to-action clicks, email clicks, form start, form error type,
-          a successful form send, and clicks on the related-sites strip.
-        </p>
-        <p className={copy}>
           Vercel Web Analytics and Speed Insights run on the deployed site.
-          They do not run in local development. Typefaces are self-hosted with
-          the site.
+          They do not run in local development. Web Analytics does not use a
+          cookie. It records page views and a few conversion events, such as a
+          call-to-action click or whether this form was started, failed, or
+          sent. Each event includes at most two short labels, for example the
+          offer and the button. It does not include your name, email, message,
+          or the page query string. Cookieless measurement is not a statement
+          that the site is GDPR compliant. Speed Insights records performance
+          timings only. This site does not load a separate product analytics
+          script. Typefaces are self-hosted with the site.
         </p>
         <p className={copy}>
           A theme choice may be stored in local storage under the key theme.
@@ -93,7 +90,6 @@ const PrivacyPage: React.FC = () => {
         <h2 className={sectionTitle}>Processors</h2>
         <ul className={list}>
           <li>Vercel, for hosting, Web Analytics, and Speed Insights.</li>
-          <li>PostHog, EU host, when analytics is enabled.</li>
           <li>Resend, for the contact email.</li>
           <li>Cloudflare, for the Turnstile check.</li>
         </ul>
@@ -106,8 +102,9 @@ const PrivacyPage: React.FC = () => {
           </li>
           <li>
             Article 6(1)(f): the form checks, the CSRF cookie, the rate limit,
-            and cookieless page analytics, to keep the form usable and to see
-            which pages are used. There is no advertising profile.
+            and Vercel Web Analytics and Speed Insights, to keep the form
+            usable and to see which pages are used. There is no advertising
+            profile.
           </li>
         </ul>
 

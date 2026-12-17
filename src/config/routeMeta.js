@@ -393,7 +393,7 @@ export const routeMeta = {
   "/privacy": {
     title: "Privacy Notice | Theodoros Mentis",
     description:
-      "How this site handles contact enquiries, a short-lived form cookie, and cookieless analytics.",
+      "How this site handles contact enquiries, a short-lived form cookie, and Vercel Web Analytics.",
     canonicalPath: "/privacy",
     ogType: "website",
     jsonLd: [
@@ -403,7 +403,7 @@ export const routeMeta = {
         url: `${SITE_URL}/privacy`,
         name: "Privacy notice",
         description:
-          "How this site handles contact enquiries, a short-lived form cookie, and cookieless analytics.",
+          "How this site handles contact enquiries, a short-lived form cookie, and Vercel Web Analytics.",
       },
       breadcrumb([
         { name: "Home", path: "/" },
