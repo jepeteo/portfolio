@@ -36,7 +36,9 @@ test("homepage is an engineering-first page with supporting service paths", asyn
   await page.goto("/")
   await page.locator("#top").getByRole("link", { name: /explore my engineering work/i }).click()
   await expect(page).toHaveURL(/\/engineering/)
-  await expect(page.getByRole("link", { name: /download cv/i })).toBeVisible()
+  await expect(
+    page.locator("#engineering-hero").getByRole("link", { name: /download cv/i })
+  ).toBeVisible()
 
   const html = await (await request.get("/")).text()
   const sectionIds = [
