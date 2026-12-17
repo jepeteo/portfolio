@@ -136,7 +136,7 @@ test("known routes return HTTP 200 with route-specific static meta", async ({
       robots: /index/i,
     },
     {
-      path: "/projects/mtx-clinic-app",
+      path: "/projects/plinical",
       title: /Plinical/,
       robots: /index/i,
     },

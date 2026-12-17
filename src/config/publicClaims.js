@@ -34,6 +34,8 @@ export const CLINIC_BOUNDARY =
   "Public product and marketing information is described here. Authenticated app functionality, implementation detail, and customer data stay confidential."
 export const CLINIC_PAGE_DESCRIPTION =
   "Publicly launched, staff-focused clinic management SaaS that centralizes clinical and administrative workflows in a multi-tenant application."
+export const PORTFOLIO_PAGE_DESCRIPTION =
+  "Case study of this site: static HTML prerendering, client hydration, a Turnstile and Resend contact API with rate limiting, and Vitest and Playwright checks."
 
 export const RESPONSE_COPY = "I reply as soon as I can."
 export const NO_SECRETS_COPY =

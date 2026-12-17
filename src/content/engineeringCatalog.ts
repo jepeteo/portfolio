@@ -1,5 +1,5 @@
 import { FINTECH_SPECIALIZATION } from "../config/publicClaims.js"
-import { featuredCaseStudies } from "./caseStudies"
+import { caseStudyPath, featuredCaseStudies } from "./caseStudies"
 import {
   allNormalizedProjects,
   engineeringTrackLabels,
@@ -23,26 +23,42 @@ export type EngineeringEntry = {
   liveUrl?: string
 }
 
-const mtxStudy = featuredCaseStudies.find((study) => study.id === "mtx-clinic-app")
+const flagshipOrder = ["plinical", "portfolio-website", "url-shortener"]
 
-const mtxEntry: EngineeringEntry | null = mtxStudy
+const flagshipRank = (id: string) => {
+  const index = flagshipOrder.indexOf(id)
+  return index === -1 ? flagshipOrder.length : index
+}
+
+const plinicalStudy = featuredCaseStudies.find((study) => study.id === "plinical")
+
+const plinicalEntry: EngineeringEntry | null = plinicalStudy
   ? {
-      id: mtxStudy.id,
-      title: mtxStudy.title,
-      summary: mtxStudy.problem,
+      id: plinicalStudy.id,
+      title: plinicalStudy.title,
+      summary: plinicalStudy.problem,
       track: "applications",
-      href: `/projects/${mtxStudy.id}`,
-      stack: mtxStudy.stack,
-      confidential: Boolean(mtxStudy.confidential),
+      href: caseStudyPath(plinicalStudy),
+      stack: plinicalStudy.stack,
     }
   : null
+
+const portfolioStudy = featuredCaseStudies.find(
+  (study) => study.id === "portfolio-website"
+)
 
 const projectEntries: EngineeringEntry[] = allNormalizedProjects()
   .filter((project) => project.engineering && project.engineeringTrack)
   .map((project) => ({
     id: project.id,
-    title: project.title,
-    summary: project.description,
+    title:
+      project.id === "portfolio-website" && portfolioStudy
+        ? portfolioStudy.title
+        : project.title,
+    summary:
+      project.id === "portfolio-website" && portfolioStudy
+        ? portfolioStudy.problem
+        : project.description,
     track: project.engineeringTrack as EngineeringTrack,
     href: `/projects/${project.slug}`,
     stack: project.technologies,
@@ -51,9 +67,14 @@ const projectEntries: EngineeringEntry[] = allNormalizedProjects()
   }))
 
 export const engineeringCatalog: EngineeringEntry[] = [
-  ...(mtxEntry ? [mtxEntry] : []),
-  ...projectEntries.filter((entry) => entry.id !== mtxEntry?.id),
-]
+  ...(plinicalEntry ? [plinicalEntry] : []),
+  ...projectEntries.filter((entry) => entry.id !== plinicalEntry?.id),
+].sort((a, b) => {
+  const trackDelta =
+    engineeringTrackOrder.indexOf(a.track) - engineeringTrackOrder.indexOf(b.track)
+  if (trackDelta !== 0) return trackDelta
+  return flagshipRank(a.id) - flagshipRank(b.id) || a.title.localeCompare(b.title)
+})
 
 export const engineeringGroups = engineeringTrackOrder
   .map((track) => ({

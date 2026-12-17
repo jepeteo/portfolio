@@ -9,7 +9,7 @@ describe("projectPageMetaDescription", () => {
   it("prefers the routeMeta description when one exists", () => {
     expect(
       projectPageMetaDescription({
-        slug: "mtx-clinic-app",
+        slug: "plinical",
         title: "Plinical",
         description: "A different sentence.",
         routeDescription:

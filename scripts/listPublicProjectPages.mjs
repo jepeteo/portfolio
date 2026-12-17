@@ -1,6 +1,7 @@
 /**
  * Collect public archive project slugs/titles for prerender shells.
  * Mirrors wordpressProjects / webProjects / reactShowcaseProjects ID rules.
+ * WordPress slugs are the explicit `id` stored on each archive record.
  */
 import { CLINIC_PAGE_DESCRIPTION } from "../src/config/publicClaims.js"
 import myProjects from "../src/assets/myProjects.json" with { type: "json" }
@@ -8,20 +9,13 @@ import clientProjects from "../src/assets/clientProjects.json" with { type: "jso
 import personalProjects from "../src/assets/personalProjects.json" with { type: "json" }
 import myReactProjects from "../src/assets/myReactProjects.json" with { type: "json" }
 
-const slugify = (value) =>
-  String(value)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "")
-
 const WORDPRESS_SOURCE = "src/assets/myProjects.json"
 const CLIENT_SOURCE = "src/assets/clientProjects.json"
 const PERSONAL_SOURCE = "src/assets/personalProjects.json"
 const REACT_SOURCE = "src/assets/myReactProjects.json"
 const CASE_STUDY_SOURCE = "src/content/caseStudies.ts"
 
-// Same gate as isValidProject() in src/utils/validation.ts. A weaker check
-// would shift `project-${index}-…` slugs away from the links the app renders.
+// Same gate as isValidProject() in src/utils/validation.ts.
 const isValidWordPress = (project) =>
   project &&
   typeof project.prName === "string" &&
@@ -64,8 +58,13 @@ export function listPublicProjectPages() {
   /** @type {Map<string, { slug: string, title: string, description: string, sources: string[] }>} */
   const bySlug = new Map()
 
-  myProjects.filter(isValidWordPress).forEach((project, index) => {
-    const slug = `project-${index}-${slugify(project.prName)}`
+  myProjects.filter(isValidWordPress).forEach((project) => {
+    if (typeof project.id !== "string" || !project.id.trim()) {
+      throw new Error(
+        `WordPress project is missing a permanent id: ${project.prName}`
+      )
+    }
+    const slug = project.id
     upsert(
       bySlug,
       slug,
@@ -118,7 +117,7 @@ export function listPublicProjectPages() {
 
   upsert(
     bySlug,
-    "mtx-clinic-app",
+    "plinical",
     {
       title: "Plinical",
       description: CLINIC_PAGE_DESCRIPTION,

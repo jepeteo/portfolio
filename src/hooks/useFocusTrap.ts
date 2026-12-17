@@ -24,9 +24,12 @@ export function useFocusTrap(isActive: boolean = true) {
 
     return Array.from(
       containerRef.current.querySelectorAll<HTMLElement>(focusableSelectors)
-    ).filter(
-      (el) => el.offsetParent !== null // Only visible elements
-    )
+    ).filter((el) => {
+      // offsetParent is null for position:fixed, which is how the mobile
+      // dialog is laid out. Use computed style so that dialog still traps.
+      const style = window.getComputedStyle(el)
+      return style.display !== "none" && style.visibility !== "hidden"
+    })
   }, [])
 
   useEffect(() => {

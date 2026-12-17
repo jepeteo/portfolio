@@ -6,6 +6,11 @@
             "source": "/projects/technical-rescue",
             "destination": "/services#rescue",
             "permanent": true
+        },
+        {
+            "source": "/projects/mtx-clinic-app",
+            "destination": "/projects/plinical",
+            "permanent": true
         }
     ],
     "routes": [
@@ -14,6 +19,13 @@
             "status": 308,
             "headers": {
                 "Location": "/services#rescue"
+            }
+        },
+        {
+            "src": "/projects/mtx-clinic-app",
+            "status": 308,
+            "headers": {
+                "Location": "/projects/plinical"
             }
         },
         {

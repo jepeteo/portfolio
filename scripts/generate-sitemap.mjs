@@ -18,7 +18,10 @@ const root = path.resolve(__dirname, "..")
 const publicFile = path.join(root, "public", "sitemap.xml")
 const distFile = path.join(root, "dist", "sitemap.xml")
 
-const EXCLUDED_PATHS = new Set(["/projects/technical-rescue"])
+const EXCLUDED_PATHS = new Set([
+  "/projects/technical-rescue",
+  "/projects/mtx-clinic-app",
+])
 
 const STATIC_SOURCES = {
   "/": [
@@ -55,7 +58,11 @@ const STATIC_SOURCES = {
   "/services/emergency-website-help": ["src/pages/EmergencyHelpPage.tsx"],
   "/services/technical-seo-audit": ["src/content/serviceLandings.ts"],
   "/services/woocommerce-checkout-fix": ["src/content/serviceLandings.ts"],
-  "/projects/mtx-clinic-app": ["src/content/caseStudies.ts"],
+  "/projects/plinical": ["src/content/caseStudies.ts"],
+  "/projects/portfolio-website": [
+    "src/content/caseStudies.ts",
+    "src/assets/myReactProjects.json",
+  ],
   "/projects/stoney-holiday-lets": ["src/content/caseStudies.ts"],
 }
 

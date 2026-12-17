@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { ExternalLink, Github } from "lucide-react"
 import { TiltCard } from "../../motion"
 import type { CaseStudy } from "../../../content/caseStudies"
+import { caseStudyPath } from "../../../content/caseStudies"
 import CaseStudyMedia from "./CaseStudyMedia"
 
 type CaseStudyCardProps = {
@@ -43,7 +44,7 @@ const CaseStudyCard: React.FC<CaseStudyCardProps> = ({ study, index }) => {
 
           <h3 className="text-xl font-bold tracking-tight text-[var(--v2-text)]">
             <Link
-              to={`/projects/${study.id}`}
+              to={caseStudyPath(study)}
               className="hover:text-[var(--v2-acid)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--v2-brand)]"
             >
               {study.title}

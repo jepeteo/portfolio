@@ -7,6 +7,7 @@ import { ThemeProvider } from "./context/ThemeContext"
 import { createLazyComponent } from "./utils/performanceOptimization"
 import { preloadedLazy } from "./utils/preloadedLazy"
 import { routeLoaders } from "./routeChunks"
+import { permanentProjectRedirects } from "./content/caseStudies"
 
 const ToastProvider = preloadedLazy("toast", routeLoaders.toast)
 
@@ -92,6 +93,13 @@ const App: React.FC = () => {
                   path="projects/technical-rescue"
                   element={<Navigate to="/services#rescue" replace />}
                 />
+                {permanentProjectRedirects.map((redirect) => (
+                  <Route
+                    key={redirect.source}
+                    path={redirect.source.slice(1)}
+                    element={<Navigate to={redirect.destination} replace />}
+                  />
+                ))}
                 <Route
                   path="projects/:slug"
                   element={

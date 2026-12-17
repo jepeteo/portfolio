@@ -32,6 +32,11 @@ export type CaseStudy = {
   confidential?: boolean
   projectType?: string
   status?: string
+  /** Published URL slug. Defaults to id. Frozen once a page is public. */
+  slug?: string
+  engineeringDecisions?: string
+  capabilities?: string[]
+  lessons?: string
 }
 
 export const projectImageSrc = (imageSlug?: string) =>
@@ -51,22 +56,87 @@ export const projectImageSizes =
  * Featured case studies for the homepage.
  * Only named, verified work. Do not add composite examples here.
  */
+export const caseStudySlug = (study: Pick<CaseStudy, "id" | "slug">) =>
+  study.slug || study.id
+
+export const caseStudyPath = (study: Pick<CaseStudy, "id" | "slug">) =>
+  `/projects/${caseStudySlug(study)}`
+
+/**
+ * Published paths that moved. The HTTP 308 lives in vercel.json and must
+ * match this list. The SPA redirects the same paths so preview and in-app
+ * visits do not render a second canonical.
+ */
+export const permanentProjectRedirects = [
+  {
+    source: "/projects/mtx-clinic-app",
+    destination: "/projects/plinical",
+    status: 308 as const,
+  },
+] as const
+
 export const featuredCaseStudies: CaseStudy[] = [
   {
-    id: "mtx-clinic-app",
+    id: "plinical",
+    slug: "plinical",
     title: "Plinical",
     label: "Web App",
     projectType: CLINIC_PROJECT_TYPE,
     status: CLINIC_STATUS,
+    context:
+      "Plinical is the staff-focused clinic management SaaS built at MTX Studio Ltd, where Theodoros Mentis is co-founder and Technical Director.",
     problem:
       "Clinic teams needed one staff-focused system for clinical and administrative work, instead of spreadsheets and disconnected tools.",
+    engineeringDecisions:
+      "The application is multi-tenant and centralizes clinical and administrative workflows for authenticated staff. Access is role-based. The public stack is Next.js, TypeScript, and Tailwind.",
+    capabilities: [
+      "Staff-focused clinical and administrative workflows in one system",
+      "Multi-tenant clinic management",
+      "Role-based access for authenticated staff",
+    ],
     approach:
       "Built a publicly launched, multi-tenant clinic management SaaS that centralizes those workflows for authenticated staff.",
-    stack: ["Next.js", "TypeScript", "Tailwind", "Role-based access"],
     responsibility:
       "Architecture and implementation of the multi-tenant clinic management platform.",
     constraints: CLINIC_BOUNDARY,
-    sourceProjectId: "mtx-clinic-app",
+    outcome:
+      "Plinical is publicly launched. Usage and customer figures are omitted from this page.",
+    lessons:
+      "This page stays on the product facts already published on the site. Authenticated screens and customer data stay off it.",
+    stack: ["Next.js", "TypeScript", "Tailwind", "Role-based access"],
+    sourceProjectId: "plinical",
+  },
+  {
+    id: "portfolio-website",
+    slug: "portfolio-website",
+    title: "theodorosmentis.com",
+    label: "Web App",
+    projectType: "Personal site and engineering portfolio",
+    status: "Live",
+    context:
+      "theodorosmentis.com is this repository: the public site for Theodoros Mentis.",
+    problem:
+      "The site has to ship the real page in the first HTML response, accept contact messages without exposing the inbox, and keep the mobile navigation usable from the keyboard.",
+    engineeringDecisions:
+      "Vite produces a client bundle and a server render. scripts/prerender.mjs writes each public route into the root element, including that route's title, description, canonical, and JSON-LD. The browser calls hydrateRoot when the root already has children, after the route's chunks have loaded, so the prerendered markup is not swapped for an empty fallback.\n\nThe contact form posts to a serverless function that accepts only POST from the site's own origins, checks a CSRF token, rate-limits by request fingerprint, verifies a Cloudflare Turnstile token, rejects honeypot and other bot-like submissions, validates the fields, and sends the message with Resend.\n\nvercel.json sends a Content-Security-Policy (default-src 'self', with Cloudflare Turnstile and Vercel Analytics allowed) plus frame, MIME, referrer, HSTS, and isolation headers. The browser enforces that policy.\n\nWhile the mobile menu is open, the rest of the page is marked inert, keyboard focus stays inside the menu, and Escape closes it.\n\nVercel Web Analytics loads on theodorosmentis.com. Custom events pass an allowlist and keep at most two sanitized properties. Vitest covers unit checks. Playwright runs against a production preview.",
+    capabilities: [
+      "Static HTML for each public route, hydrated in the browser",
+      "Serverless contact API with Turnstile, CSRF, rate limiting, and Resend",
+      "Enforced content security policy and related response headers",
+      "Mobile navigation that traps keyboard focus",
+      "Allowlisted Vercel Web Analytics custom events",
+      "Vitest unit tests and Playwright checks on the production preview",
+    ],
+    approach:
+      "Prerender the public routes, hydrate them, and put the contact form behind the serverless checks above.",
+    responsibility:
+      "Architecture, implementation, and the automated checks for this site.",
+    outcome:
+      "The site is live at theodorosmentis.com. This page does not publish traffic or performance scores.",
+    stack: ["React", "TypeScript", "Vite", "react-router", "Tailwind CSS", "Vercel"],
+    url: "https://theodorosmentis.com/",
+    githubUrl: "https://github.com/jepeteo/portfolio",
+    sourceProjectId: "portfolio-website",
   },
   {
     id: "stoney-holiday-lets",
@@ -101,6 +171,11 @@ export const typicalRescueEngagement = {
   stack: ["DNS", "Email", "Technical SEO", "WordPress", "Cloudflare"],
   note: "This describes a typical rescue workflow. It is not a named client case study.",
 }
+
+export const caseStudyBySlug = (slug: string) =>
+  featuredCaseStudies.find(
+    (study) => caseStudySlug(study) === slug || study.id === slug
+  )
 
 export const caseStudyById = (id: string) =>
   featuredCaseStudies.find((study) => study.id === id)

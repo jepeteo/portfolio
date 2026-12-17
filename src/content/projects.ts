@@ -48,23 +48,25 @@ export type SchemaProject = {
   imageUrl?: string
 }
 
-const slugify = (value: string) =>
-  value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "")
-
 export const wordpressProjects: Project[] = (myProjects as unknown[])
   .filter(isValidProject)
-  .map((project, index) => ({
-    ...project,
-    id: `project-${index}-${slugify(project.prName)}`,
-    prTags: Array.isArray(project.prTags)
-      ? project.prTags
-      : typeof project.prTags === "string"
-        ? [project.prTags]
-        : [],
-  }))
+  .map((project) => {
+    const id = project.id?.trim()
+    if (!id) {
+      throw new Error(
+        `WordPress project is missing a permanent id: ${project.prName}`
+      )
+    }
+    return {
+      ...project,
+      id,
+      prTags: Array.isArray(project.prTags)
+        ? project.prTags
+        : typeof project.prTags === "string"
+          ? [project.prTags]
+          : [],
+    }
+  })
 
 export const webProjects: WebProject[] = [
   ...(clientProjects as WebProject[]),

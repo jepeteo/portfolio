@@ -99,21 +99,20 @@
   },
   {
     "id": "portfolio-website",
-    "title": "Personal Portfolio Website",
-    "description": "This modern, responsive portfolio website showcasing my skills and projects. Built with React, TypeScript, and Tailwind CSS, featuring dark/light themes, smooth animations, and performance optimizations.",
+    "title": "theodorosmentis.com",
+    "description": "This site. Public routes are prerendered to static HTML and hydrated in the browser. The contact API checks Cloudflare Turnstile, then sends mail with Resend, and rate-limits submissions.",
     "image": "/src/assets/images/portfolio-preview.jpg",
     "technologies": [
       "React",
       "TypeScript",
       "Tailwind CSS",
       "Vite",
-      "GitHub Pages"
+      "react-router"
     ],
     "githubUrl": "https://github.com/jepeteo/portfolio",
     "liveUrl": "https://theodorosmentis.com/",
     "date": "2024-2025",
     "status": "completed",
-    "featured": true,
-    "performance": "96+"
+    "featured": true
   }
 ]
