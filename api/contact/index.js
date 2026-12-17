@@ -22,43 +22,56 @@ function sign(payload) {
   return crypto.createHmac("sha256", getSecret()).update(payload).digest("hex");
 }
 function extractCookieValue(cookieHeader, name) {
-  if (!cookieHeader) {
+  if (!cookieHeader) return "";
+  const cookie = cookieHeader.split(";").map((entry) => entry.trim()).find((entry) => entry.startsWith(`${name}=`));
+  if (!cookie) return "";
+  const raw = cookie.split("=").slice(1).join("=");
+  try {
+    return decodeURIComponent(raw);
+  } catch {
     return "";
   }
-  const cookie = cookieHeader.split(";").map((entry) => entry.trim()).find((entry) => entry.startsWith(`${name}=`));
-  return cookie ? decodeURIComponent(cookie.split("=").slice(1).join("=")) : "";
 }
-function isValidSignedToken(token) {
-  const parts = token.split(".");
-  if (parts.length !== 3) {
+function timingSafeEqualHex(expectedHex, providedHex) {
+  if (!/^[0-9a-f]+$/i.test(providedHex) || expectedHex.length !== providedHex.length) {
     return false;
   }
-  const [nonce, expiryRaw, providedSig] = parts;
-  const expiry = Number(expiryRaw);
-  if (!nonce || !Number.isFinite(expiry) || expiry <= Date.now()) {
-    return false;
-  }
-  const expectedSig = sign(`${nonce}.${expiry}`);
-  const expectedBuf = Buffer.from(expectedSig, "hex");
-  const providedBuf = Buffer.from(providedSig, "hex");
-  if (expectedBuf.length !== providedBuf.length) {
+  const expectedBuf = Buffer.from(expectedHex, "hex");
+  const providedBuf = Buffer.from(providedHex, "hex");
+  if (expectedBuf.length === 0 || expectedBuf.length !== providedBuf.length) {
     return false;
   }
   return crypto.timingSafeEqual(expectedBuf, providedBuf);
 }
+function timingSafeEqualText(left, right) {
+  const leftBuf = Buffer.from(left);
+  const rightBuf = Buffer.from(right);
+  if (leftBuf.length !== rightBuf.length) return false;
+  return crypto.timingSafeEqual(leftBuf, rightBuf);
+}
+function isValidSignedToken(token) {
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+  const [nonce, expiryRaw, providedSig] = parts;
+  const expiry = Number(expiryRaw);
+  if (!nonce || !Number.isFinite(expiry) || expiry <= Date.now()) return false;
+  return timingSafeEqualHex(sign(`${nonce}.${expiry}`), providedSig);
+}
 function verifyCsrf(req, providedToken) {
-  if (!providedToken || !isValidSignedToken(providedToken)) {
+  try {
+    if (typeof providedToken !== "string" || !providedToken || !isValidSignedToken(providedToken)) {
+      return false;
+    }
+    const headers = req?.headers;
+    if (!headers || typeof headers !== "object") return false;
+    const rawCookie = headers.cookie;
+    const cookieHeader = Array.isArray(rawCookie) ? rawCookie.filter((entry) => typeof entry === "string").join(";") : typeof rawCookie === "string" ? rawCookie : "";
+    const cookieToken = extractCookieValue(cookieHeader, CSRF_COOKIE_NAME);
+    if (!cookieToken) return false;
+    return timingSafeEqualText(cookieToken, providedToken);
+  } catch {
     return false;
   }
-  const cookieHeader = Array.isArray(req.headers.cookie) ? req.headers.cookie.join(";") : req.headers.cookie;
-  const cookieToken = extractCookieValue(cookieHeader, CSRF_COOKIE_NAME);
-  if (!cookieToken || cookieToken.length !== providedToken.length) {
-    return false;
-  }
-  return crypto.timingSafeEqual(
-    Buffer.from(cookieToken),
-    Buffer.from(providedToken)
-  );
 }
 
 // lib/turnstile.ts
@@ -90,8 +103,8 @@ async function verifyTurnstileToken(token, remoteIp) {
       return false;
     }
     return true;
-  } catch (error) {
-    console.error("Turnstile siteverify failed", error);
+  } catch {
+    console.error("Turnstile siteverify failed");
     return false;
   }
 }
@@ -710,9 +723,12 @@ var RATE_LIMIT_MAX = 5;
 var RATE_LIMIT_BLOCK_MS = 30 * 60 * 1e3;
 var rateLimitStore = /* @__PURE__ */ new Map();
 function getHeader(req, key) {
-  const raw = req.headers[key];
-  if (Array.isArray(raw)) return raw[0] ?? "";
-  return raw ?? "";
+  const headers = req.headers;
+  if (!headers || typeof headers !== "object") return "";
+  const raw = headers[key] ?? headers[key.toLowerCase()];
+  if (typeof raw === "string") return raw;
+  if (Array.isArray(raw)) return typeof raw[0] === "string" ? raw[0] : "";
+  return "";
 }
 function getClientIp(req) {
   const forwardedFor = getHeader(req, "x-forwarded-for");
@@ -781,20 +797,113 @@ function recordAttempt(fingerprint, shouldBlock = false) {
     blockedUntil: shouldBlock || attempts >= RATE_LIMIT_MAX ? now + RATE_LIMIT_BLOCK_MS : void 0
   });
 }
+function blockContactFingerprint(fingerprint) {
+  const now = Date.now();
+  const existing = rateLimitStore.get(fingerprint);
+  const inWindow = existing !== void 0 && now - existing.windowStart <= RATE_LIMIT_WINDOW_MS;
+  rateLimitStore.set(fingerprint, {
+    attempts: Math.max(existing?.attempts ?? 1, 1),
+    windowStart: inWindow && existing ? existing.windowStart : now,
+    blockedUntil: now + RATE_LIMIT_BLOCK_MS
+  });
+}
 var CANONICAL_ORIGINS = /* @__PURE__ */ new Set([
   "https://www.theodorosmentis.com",
   "https://theodorosmentis.com"
 ]);
 var DEFAULT_FROM = "Theodoros Mentis <notifications@theodorosmentis.com>";
 var DEFAULT_TO = "contact@theodorosmentis.com";
+var CONTACT_STRING_FIELDS = [
+  "name",
+  "email",
+  "subject",
+  "message",
+  "requestType",
+  "urgency",
+  "budget",
+  "websiteUrl",
+  "honeypot",
+  "csrfToken",
+  "turnstileToken",
+  "sourcePage"
+];
+function isLocalDevelopment() {
+  const vercelEnv = process.env.VERCEL_ENV;
+  return vercelEnv !== "production" && vercelEnv !== "preview";
+}
+function deploymentOrigin(host) {
+  if (!host) return null;
+  const normalized = host.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase();
+  if (!/^[a-z0-9.-]+(?::\d+)?$/.test(normalized)) return null;
+  return `https://${normalized}`;
+}
 function isAllowedOrigin(origin) {
-  if (!origin) return false;
-  if (CANONICAL_ORIGINS.has(origin)) return true;
-  const productionOrigin = process.env.PUBLIC_SITE_ORIGIN;
-  if (productionOrigin && origin === productionOrigin) {
+  if (typeof origin !== "string" || origin.length === 0 || origin.length > 256) {
+    return false;
+  }
+  let url;
+  try {
+    url = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (url.origin !== origin || url.username || url.password) return false;
+  if (CANONICAL_ORIGINS.has(url.origin)) return true;
+  const deploymentHosts = [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ];
+  if (url.protocol === "https:" && deploymentHosts.some((host) => deploymentOrigin(host) === url.origin)) {
     return true;
   }
-  return origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:");
+  if (!isLocalDevelopment() || url.protocol !== "http:") return false;
+  return url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
+}
+function decodeRequestBody(body) {
+  if (typeof body !== "string") return { ok: true, value: body };
+  if (!body.trim()) return { ok: false };
+  try {
+    return { ok: true, value: JSON.parse(body) };
+  } catch {
+    return { ok: false };
+  }
+}
+function optionalString(value) {
+  if (value == null) return void 0;
+  if (typeof value !== "string") return null;
+  return value;
+}
+function parseContactPayload(body) {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return null;
+  if (Buffer.isBuffer(body)) return null;
+  const record = body;
+  const strings = {};
+  for (const key of CONTACT_STRING_FIELDS) {
+    const value = optionalString(record[key]);
+    if (value === null) return null;
+    if (value !== void 0) strings[key] = value;
+  }
+  if ("timestamp" in record && record.timestamp != null) {
+    if (typeof record.timestamp !== "number" || !Number.isFinite(record.timestamp)) {
+      return null;
+    }
+  }
+  return {
+    name: strings.name ?? "",
+    email: strings.email ?? "",
+    subject: strings.subject ?? "",
+    message: strings.message ?? "",
+    requestType: strings.requestType ?? "",
+    urgency: strings.urgency ?? "",
+    budget: strings.budget ?? "",
+    websiteUrl: strings.websiteUrl ?? "",
+    honeypot: strings.honeypot ?? "",
+    timestamp: typeof record.timestamp === "number" ? record.timestamp : 0,
+    csrfToken: strings.csrfToken ?? "",
+    turnstileToken: strings.turnstileToken ?? "",
+    sourcePage: strings.sourcePage ?? ""
+  };
 }
 function escapeHtml(value) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -935,8 +1044,12 @@ async function sendViaResend(data, csrfToken) {
     { idempotencyKey }
   );
   if (error) {
-    console.error("Resend rejected contact email", error);
-    throw new Error(error.message);
+    const statusCode = typeof error === "object" && error && "statusCode" in error ? error.statusCode : void 0;
+    console.error(
+      "Contact email was rejected",
+      typeof statusCode === "number" ? statusCode : ""
+    );
+    throw new Error("Email provider rejected the request");
   }
 }
 async function handler(req, res) {
@@ -949,17 +1062,6 @@ async function handler(req, res) {
     res.status(500).json({ error: "Contact form is unavailable" });
     return;
   }
-  const origin = getHeader(req, "origin");
-  if (!isAllowedOrigin(origin)) {
-    res.status(403).json({ error: "Invalid origin" });
-    return;
-  }
-  const payload = req.body || {};
-  const csrfToken = payload.csrfToken || getHeader(req, "x-csrf-token");
-  if (!verifyCsrf(req, csrfToken || "")) {
-    res.status(403).json({ error: "CSRF validation failed" });
-    return;
-  }
   const fingerprint = getRequestFingerprint(req);
   const rateLimit = checkRateLimit(fingerprint);
   if (!rateLimit.allowed) {
@@ -969,38 +1071,57 @@ async function handler(req, res) {
     });
     return;
   }
+  recordAttempt(fingerprint, false);
+  const origin = getHeader(req, "origin");
+  if (!isAllowedOrigin(origin)) {
+    res.status(403).json({ error: "Invalid origin" });
+    return;
+  }
+  const decoded = decodeRequestBody(req.body);
+  if (!decoded.ok) {
+    res.status(400).json({ error: "Invalid request" });
+    return;
+  }
+  const payload = parseContactPayload(decoded.value);
+  if (!payload) {
+    res.status(400).json({ error: "Invalid request" });
+    return;
+  }
+  const csrfToken = payload.csrfToken || getHeader(req, "x-csrf-token");
+  if (!verifyCsrf({ headers: req.headers ?? {} }, csrfToken)) {
+    res.status(403).json({ error: "CSRF validation failed" });
+    return;
+  }
   const turnstileOk = await verifyTurnstileToken(
-    payload.turnstileToken || "",
+    payload.turnstileToken,
     getClientIp(req)
   );
   if (!turnstileOk) {
-    recordAttempt(fingerprint, false);
     res.status(400).json({
       error: "Security check failed. Please try again."
     });
     return;
   }
   const secureData = {
-    name: payload.name || "",
-    email: payload.email || "",
-    subject: payload.subject || "",
-    message: payload.message || "",
-    requestType: payload.requestType || "",
-    urgency: payload.urgency || "",
-    budget: payload.budget || "",
-    websiteUrl: payload.websiteUrl || "",
-    honeypot: payload.honeypot || "",
-    timestamp: payload.timestamp || 0,
-    sourcePage: payload.sourcePage || ""
+    name: payload.name,
+    email: payload.email,
+    subject: payload.subject,
+    message: payload.message,
+    requestType: payload.requestType,
+    urgency: payload.urgency,
+    budget: payload.budget,
+    websiteUrl: payload.websiteUrl,
+    honeypot: payload.honeypot,
+    timestamp: payload.timestamp,
+    sourcePage: payload.sourcePage
   };
   if (detectBot(secureData)) {
-    recordAttempt(fingerprint, true);
+    blockContactFingerprint(fingerprint);
     res.status(400).json({ error: "Bot-like submission detected" });
     return;
   }
   const validation = validateContactFormSecure(secureData);
   if (!validation.isValid) {
-    recordAttempt(fingerprint, false);
     res.status(400).json({
       error: "Validation failed",
       fields: validation.errors
@@ -1010,11 +1131,9 @@ async function handler(req, res) {
   const sanitized = sanitizeContactFormData(secureData);
   try {
     await sendViaResend(sanitized, csrfToken);
-    recordAttempt(fingerprint, false);
     res.status(200).json({ success: true });
-  } catch (error) {
-    recordAttempt(fingerprint, false);
-    console.error("Contact email failed", error);
+  } catch {
+    console.error("Contact email failed");
     res.status(502).json({ error: "Email provider rejected the request" });
   }
 }

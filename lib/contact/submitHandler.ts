@@ -11,7 +11,7 @@ import {
 
 type VercelRequest = {
   method?: string
-  headers: Record<string, string | string[] | undefined>
+  headers?: Record<string, string | string[] | undefined>
   body?: unknown
   socket?: { remoteAddress?: string }
 }
@@ -21,9 +21,20 @@ type VercelResponse = {
   json: (body: unknown) => void
 }
 
-type ContactPayload = SecureContactFormData & {
-  csrfToken?: string
-  turnstileToken?: string
+type ContactPayload = {
+  name: string
+  email: string
+  subject: string
+  message: string
+  requestType: string
+  urgency: string
+  budget: string
+  websiteUrl: string
+  honeypot: string
+  timestamp: number
+  csrfToken: string
+  turnstileToken: string
+  sourcePage: string
 }
 
 type RateLimitEntry = {
@@ -36,16 +47,21 @@ const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000
 const RATE_LIMIT_MAX = 5
 const RATE_LIMIT_BLOCK_MS = 30 * 60 * 1000
 
-// Best-effort, per-instance rate limiting. This Map lives in the memory of a
-// single serverless instance and is not shared across instances or cold starts.
-// Cloudflare Turnstile is the bot gate. This limit only slows repeated submits
-// from the same IP and browser on one warm instance.
+// In-memory rate limit for one warm serverless instance. The Map is not shared
+// across instances or cold starts, so it is not a global quota and it resets
+// when the isolate dies. It still stops a burst that sticks to one instance,
+// and the handler consumes a slot before Turnstile or Resend so those calls
+// are not spent on a request that is already over the limit. Do not replace
+// this with Redis or another datastore without an explicit infrastructure decision.
 const rateLimitStore = new Map<string, RateLimitEntry>()
 
 function getHeader(req: VercelRequest, key: string): string {
-  const raw = req.headers[key]
-  if (Array.isArray(raw)) return raw[0] ?? ""
-  return raw ?? ""
+  const headers = req.headers
+  if (!headers || typeof headers !== "object") return ""
+  const raw = headers[key] ?? headers[key.toLowerCase()]
+  if (typeof raw === "string") return raw
+  if (Array.isArray(raw)) return typeof raw[0] === "string" ? raw[0] : ""
+  return ""
 }
 
 function getClientIp(req: VercelRequest): string {
@@ -128,6 +144,18 @@ export function recordAttempt(fingerprint: string, shouldBlock = false) {
   })
 }
 
+function blockContactFingerprint(fingerprint: string) {
+  const now = Date.now()
+  const existing = rateLimitStore.get(fingerprint)
+  const inWindow =
+    existing !== undefined && now - existing.windowStart <= RATE_LIMIT_WINDOW_MS
+  rateLimitStore.set(fingerprint, {
+    attempts: Math.max(existing?.attempts ?? 1, 1),
+    windowStart: inWindow && existing ? existing.windowStart : now,
+    blockedUntil: now + RATE_LIMIT_BLOCK_MS,
+  })
+}
+
 const CANONICAL_ORIGINS = new Set([
   "https://www.theodorosmentis.com",
   "https://theodorosmentis.com",
@@ -136,14 +164,126 @@ const CANONICAL_ORIGINS = new Set([
 const DEFAULT_FROM = "Theodoros Mentis <notifications@theodorosmentis.com>"
 const DEFAULT_TO = "contact@theodorosmentis.com"
 
+const CONTACT_STRING_FIELDS = [
+  "name",
+  "email",
+  "subject",
+  "message",
+  "requestType",
+  "urgency",
+  "budget",
+  "websiteUrl",
+  "honeypot",
+  "csrfToken",
+  "turnstileToken",
+  "sourcePage",
+] as const
+
+// Production origins are the two public hosts. A preview or deployment URL is
+// allowed only when it exactly matches this deployment's Vercel host
+// (VERCEL_URL, VERCEL_BRANCH_URL, or VERCEL_PROJECT_PRODUCTION_URL).
+// PUBLIC_SITE_ORIGIN is not an allow-list: a mis-set value must not admit an
+// arbitrary site. Loopback HTTP is accepted only when VERCEL_ENV is neither
+// production nor preview.
+function isLocalDevelopment(): boolean {
+  const vercelEnv = process.env.VERCEL_ENV
+  return vercelEnv !== "production" && vercelEnv !== "preview"
+}
+
+function deploymentOrigin(host: string | undefined): string | null {
+  if (!host) return null
+  const normalized = host
+    .trim()
+    .replace(/^https?:\/\//, "")
+    .replace(/\/.*$/, "")
+    .toLowerCase()
+  if (!/^[a-z0-9.-]+(?::\d+)?$/.test(normalized)) return null
+  return `https://${normalized}`
+}
+
 function isAllowedOrigin(origin: string): boolean {
-  if (!origin) return false
-  if (CANONICAL_ORIGINS.has(origin)) return true
-  const productionOrigin = process.env.PUBLIC_SITE_ORIGIN
-  if (productionOrigin && origin === productionOrigin) {
+  if (typeof origin !== "string" || origin.length === 0 || origin.length > 256) {
+    return false
+  }
+
+  let url: URL
+  try {
+    url = new URL(origin)
+  } catch {
+    return false
+  }
+  if (url.origin !== origin || url.username || url.password) return false
+  if (CANONICAL_ORIGINS.has(url.origin)) return true
+
+  const deploymentHosts = [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]
+  if (
+    url.protocol === "https:" &&
+    deploymentHosts.some((host) => deploymentOrigin(host) === url.origin)
+  ) {
     return true
   }
-  return origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:")
+
+  if (!isLocalDevelopment() || url.protocol !== "http:") return false
+  return (
+    url.hostname === "localhost" ||
+    url.hostname === "127.0.0.1" ||
+    url.hostname === "[::1]"
+  )
+}
+
+function decodeRequestBody(body: unknown): { ok: true; value: unknown } | { ok: false } {
+  if (typeof body !== "string") return { ok: true, value: body }
+  if (!body.trim()) return { ok: false }
+  try {
+    return { ok: true, value: JSON.parse(body) as unknown }
+  } catch {
+    return { ok: false }
+  }
+}
+
+function optionalString(value: unknown): string | null | undefined {
+  if (value == null) return undefined
+  if (typeof value !== "string") return null
+  return value
+}
+
+function parseContactPayload(body: unknown): ContactPayload | null {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) return null
+  if (Buffer.isBuffer(body)) return null
+
+  const record = body as Record<string, unknown>
+  const strings: Partial<Record<(typeof CONTACT_STRING_FIELDS)[number], string>> = {}
+  for (const key of CONTACT_STRING_FIELDS) {
+    const value = optionalString(record[key])
+    if (value === null) return null
+    if (value !== undefined) strings[key] = value
+  }
+
+  if ("timestamp" in record && record.timestamp != null) {
+    if (typeof record.timestamp !== "number" || !Number.isFinite(record.timestamp)) {
+      return null
+    }
+  }
+
+  return {
+    name: strings.name ?? "",
+    email: strings.email ?? "",
+    subject: strings.subject ?? "",
+    message: strings.message ?? "",
+    requestType: strings.requestType ?? "",
+    urgency: strings.urgency ?? "",
+    budget: strings.budget ?? "",
+    websiteUrl: strings.websiteUrl ?? "",
+    honeypot: strings.honeypot ?? "",
+    timestamp: typeof record.timestamp === "number" ? record.timestamp : 0,
+    csrfToken: strings.csrfToken ?? "",
+    turnstileToken: strings.turnstileToken ?? "",
+    sourcePage: strings.sourcePage ?? "",
+  }
 }
 
 function escapeHtml(value: string): string {
@@ -319,8 +459,15 @@ async function sendViaResend(data: SecureContactFormData, csrfToken: string) {
   )
 
   if (error) {
-    console.error("Resend rejected contact email", error)
-    throw new Error(error.message)
+    const statusCode =
+      typeof error === "object" && error && "statusCode" in error
+        ? error.statusCode
+        : undefined
+    console.error(
+      "Contact email was rejected",
+      typeof statusCode === "number" ? statusCode : ""
+    )
+    throw new Error("Email provider rejected the request")
   }
 }
 
@@ -336,19 +483,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return
   }
 
-  const origin = getHeader(req, "origin")
-  if (!isAllowedOrigin(origin)) {
-    res.status(403).json({ error: "Invalid origin" })
-    return
-  }
-
-  const payload = (req.body || {}) as ContactPayload
-  const csrfToken = payload.csrfToken || getHeader(req, "x-csrf-token")
-  if (!verifyCsrf(req, csrfToken || "")) {
-    res.status(403).json({ error: "CSRF validation failed" })
-    return
-  }
-
   const fingerprint = getRequestFingerprint(req)
   const rateLimit = checkRateLimit(fingerprint)
   if (!rateLimit.allowed) {
@@ -359,12 +493,40 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return
   }
 
+  // Count successful and unsuccessful attempts before any provider call.
+  // The update is synchronous, so concurrent requests on this instance see
+  // the reserved slot before Turnstile or Resend run.
+  recordAttempt(fingerprint, false)
+
+  const origin = getHeader(req, "origin")
+  if (!isAllowedOrigin(origin)) {
+    res.status(403).json({ error: "Invalid origin" })
+    return
+  }
+
+  const decoded = decodeRequestBody(req.body)
+  if (!decoded.ok) {
+    res.status(400).json({ error: "Invalid request" })
+    return
+  }
+
+  const payload = parseContactPayload(decoded.value)
+  if (!payload) {
+    res.status(400).json({ error: "Invalid request" })
+    return
+  }
+
+  const csrfToken = payload.csrfToken || getHeader(req, "x-csrf-token")
+  if (!verifyCsrf({ headers: req.headers ?? {} }, csrfToken)) {
+    res.status(403).json({ error: "CSRF validation failed" })
+    return
+  }
+
   const turnstileOk = await verifyTurnstileToken(
-    payload.turnstileToken || "",
+    payload.turnstileToken,
     getClientIp(req)
   )
   if (!turnstileOk) {
-    recordAttempt(fingerprint, false)
     res.status(400).json({
       error: "Security check failed. Please try again.",
     })
@@ -372,28 +534,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const secureData: SecureContactFormData = {
-    name: payload.name || "",
-    email: payload.email || "",
-    subject: payload.subject || "",
-    message: payload.message || "",
-    requestType: payload.requestType || "",
-    urgency: payload.urgency || "",
-    budget: payload.budget || "",
-    websiteUrl: payload.websiteUrl || "",
-    honeypot: payload.honeypot || "",
-    timestamp: payload.timestamp || 0,
-    sourcePage: payload.sourcePage || "",
+    name: payload.name,
+    email: payload.email,
+    subject: payload.subject,
+    message: payload.message,
+    requestType: payload.requestType,
+    urgency: payload.urgency,
+    budget: payload.budget,
+    websiteUrl: payload.websiteUrl,
+    honeypot: payload.honeypot,
+    timestamp: payload.timestamp,
+    sourcePage: payload.sourcePage,
   }
 
   if (detectBot(secureData)) {
-    recordAttempt(fingerprint, true)
+    blockContactFingerprint(fingerprint)
     res.status(400).json({ error: "Bot-like submission detected" })
     return
   }
 
   const validation = validateContactFormSecure(secureData)
   if (!validation.isValid) {
-    recordAttempt(fingerprint, false)
     res.status(400).json({
       error: "Validation failed",
       fields: validation.errors,
@@ -405,11 +566,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     await sendViaResend(sanitized, csrfToken)
-    recordAttempt(fingerprint, false)
     res.status(200).json({ success: true })
-  } catch (error) {
-    recordAttempt(fingerprint, false)
-    console.error("Contact email failed", error)
+  } catch {
+    console.error("Contact email failed")
     res.status(502).json({ error: "Email provider rejected the request" })
   }
 }

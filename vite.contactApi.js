@@ -105,11 +105,18 @@ export function contactApiPlugin() {
           )
           await contact.default(vercelReq, vercelRes)
         } catch (error) {
-          console.error("Contact API dev handler failed", error)
+          const invalidJson = error instanceof SyntaxError
+          if (!invalidJson) {
+            console.error("Contact API dev handler failed")
+          }
           if (!res.headersSent) {
-            res.statusCode = 500
+            res.statusCode = invalidJson ? 400 : 500
             res.setHeader("Content-Type", "application/json")
-            res.end(JSON.stringify({ error: "Contact API failed" }))
+            res.end(
+              JSON.stringify({
+                error: invalidJson ? "Invalid request" : "Contact API failed",
+              })
+            )
           }
         }
       })
