@@ -40,6 +40,6 @@ Career claims live in [`src/config/publicClaims.js`](src/config/publicClaims.js)
 These still need a human check before calling the public site finished:
 
 - **Stoney Holiday Lets screenshot.** Live homepage capture is in [`public/images/projects/stoneyholidaylets.webp`](public/images/projects/stoneyholidaylets.webp) (1280x720, taken from https://www.stoneyholidaylets.co.uk/). Replace it if you want a different crop or a later redesign.
-- **Plinical.** The product is publicly launched. Describe public product and marketing information. Keep authenticated app screens, implementation detail, and customer data confidential. Do not publish a live URL until one is recorded for this site. The case study stays at `/projects/mtx-clinic-app`.
+- **Plinical.** Publicly launched staff-focused clinic management SaaS. The case study lives at `/projects/plinical` (`/projects/mtx-clinic-app` is a 308). Describe public product and marketing information. Keep authenticated app screens, implementation detail, and customer data confidential. Do not publish a live URL until one is recorded for this site. Do not call it pre-launch or non-public, and do not add regulatory claims.
 - **LinkedIn.** Align the public headline with Senior Full-Stack Engineer and the career counts in `src/config/site.ts`. Do not invent banking roles there.
 - **CV.** The PDF at [`public/cv/Theodoros-Mentis-CV.pdf`](public/cv/Theodoros-Mentis-CV.pdf) could not be text-extracted during the identity baseline. Re-read titles, dates, and the fintech line against the live site before publishing.

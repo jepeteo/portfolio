@@ -15,7 +15,7 @@ const EngineeringPage: React.FC = () => {
         id="engineering-hero"
         eyebrow="Engineering"
         title="Applications, SaaS products, and technical experiments."
-        subtitle="Verified technical work: multi-tenant products, React and TypeScript tools, and public experiments."
+        subtitle="Shipped applications are listed first. Open-source tools and technical experiments follow."
       >
         <a
           href={site.cvPath}

@@ -30,38 +30,46 @@ describe("buildRouteJsonLd", () => {
     const list = graphOf("/projects").find((node) => node["@type"] === "ItemList")
     const items = list?.itemListElement as unknown[]
 
-    expect(list?.numberOfItems).toBe(2)
-    expect(items).toHaveLength(2)
+    expect(list?.numberOfItems).toBe(3)
+    expect(items).toHaveLength(3)
   })
 
-  it("describes MTX as SoftwareApplication and Stoney as CreativeWork", () => {
-    const mtx = graphOf("/projects/mtx-clinic-app")
+  it("describes Plinical as SoftwareApplication and Stoney as CreativeWork", () => {
+    const plinical = graphOf("/projects/plinical")
     const stoney = graphOf("/projects/stoney-holiday-lets")
-    const mtxApp = mtx.find((node) => node["@type"] === "SoftwareApplication")
+    const plinicalApp = plinical.find(
+      (node) => node["@type"] === "SoftwareApplication"
+    )
     const stoneyWork = stoney.find((node) => node["@type"] === "CreativeWork")
 
-    expect(mtxApp).toBeTruthy()
-    expect(mtxApp?.name).toBe("Plinical")
-    expect(JSON.stringify(mtx)).not.toContain("MTX Clinic App")
-    expect(JSON.stringify(graphOf("/projects"))).toContain("Plinical")
-    expect(JSON.stringify(graphOf("/engineering"))).toContain("Plinical")
+    expect(plinicalApp).toBeTruthy()
+    expect(plinicalApp?.name).toBe("Plinical")
+    expect(JSON.stringify(plinical)).not.toContain("MTX Clinic App")
+    expect(JSON.stringify(plinical)).not.toContain("/projects/mtx-clinic-app")
+    expect(JSON.stringify(graphOf("/projects"))).toContain("/projects/plinical")
+    expect(JSON.stringify(graphOf("/engineering"))).toContain("/projects/plinical")
     expect(stoneyWork).toBeTruthy()
-    expect(mtxApp?.description).toContain("Publicly launched")
-    expect(String(mtxApp?.description).toLowerCase()).not.toContain("pre-launch")
-    expect(String(mtxApp?.description).toLowerCase()).not.toContain(
+    expect(plinicalApp?.description).toContain("Publicly launched")
+    expect(String(plinicalApp?.description).toLowerCase()).not.toContain("pre-launch")
+    expect(String(plinicalApp?.description).toLowerCase()).not.toContain(
       "launch readiness"
     )
-    expect(String(mtxApp?.description).toLowerCase()).not.toContain("production")
+    expect(String(plinicalApp?.description).toLowerCase()).not.toContain("production")
+    expect(String(plinicalApp?.description).toLowerCase()).not.toContain("patient")
     expect(stoneyWork?.description).toContain("WordPress holiday-let website")
-    expect(JSON.stringify(mtx).includes("AggregateRating")).toBe(false)
+    expect(JSON.stringify(plinical).includes("AggregateRating")).toBe(false)
+    expect(JSON.stringify(graphOf("/projects/portfolio-website"))).toContain(
+      "/projects/portfolio-website#work"
+    )
   })
 
   it("keeps authored featured descriptions complete and tidy", async () => {
     const { routeMeta } = await import("./routeMeta.js")
-    const mtx = routeMeta["/projects/mtx-clinic-app"].description
+    const plinical = routeMeta["/projects/plinical"].description
+    const portfolio = routeMeta["/projects/portfolio-website"].description
     const stoney = routeMeta["/projects/stoney-holiday-lets"].description
 
-    for (const description of [mtx, stoney]) {
+    for (const description of [plinical, portfolio, stoney]) {
       expect(description.trimEnd()).toBe(description)
       expect(description.endsWith(".")).toBe(true)
       expect(description.length).toBeGreaterThanOrEqual(138)
@@ -76,6 +84,11 @@ describe("buildRouteJsonLd", () => {
     expect(routeMeta["/projects/stoney-holiday-lets"].ogImage).toContain(
       "stoneyholidaylets.webp"
     )
+    expect(routeMeta["/projects/plinical"].canonicalPath).toBe("/projects/plinical")
+    expect(routeMeta["/projects/portfolio-website"].canonicalPath).toBe(
+      "/projects/portfolio-website"
+    )
+    expect(routeMeta["/projects/mtx-clinic-app"]).toBeUndefined()
   })
 
   it("keeps service landing graphs small and Person-unique", () => {

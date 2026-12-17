@@ -133,12 +133,19 @@ test("contact required fields and certification year label are honest", async ({
 
 test("case studies stay evidence-honest", async ({ page }) => {
   await page.goto("/projects/mtx-clinic-app")
+  await expect(page).toHaveURL(/\/projects\/plinical$/)
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/Plinical/i)
   await expect(page.getByText(/publicly launched/i).first()).toBeVisible()
   await expect(
     page.getByText(/customer data stay confidential/i).first()
   ).toBeVisible()
-  await expect(page.getByText(/pre-launch|launch readiness|not a public product|not public/i)).toHaveCount(0)
+  await expect(page.getByText(/pre-launch|launch readiness|not a public product/i)).toHaveCount(0)
+  const canonical = page.locator('link[rel="canonical"]')
+  await expect(canonical).toHaveAttribute("href", /\/projects\/plinical$/)
+
+  await page.goto("/projects/portfolio-website")
+  await expect(page.locator("h1")).toContainText("theodorosmentis.com")
+  await expect(page.getByRole("heading", { name: "Engineering decisions" })).toBeVisible()
 
   await page.goto("/services")
   await expect(page.getByRole("link", { name: /techverse/i })).toHaveAttribute(

@@ -6,6 +6,7 @@ import { faqPageSchema } from "../content/homeFaq.js"
 import { siteGraph } from "../content/schemas/siteGraph.js"
 import {
   CLINIC_PAGE_DESCRIPTION,
+  PORTFOLIO_PAGE_DESCRIPTION,
   POSITIONING_DESCRIPTION,
   WORK_MODE,
 } from "./publicClaims.js"
@@ -185,17 +186,23 @@ export const routeMeta = {
         "@type": "ItemList",
         "@id": `${SITE_URL}/projects#list`,
         name: "Featured case studies",
-        numberOfItems: 2,
+        numberOfItems: 3,
         itemListElement: [
           {
             "@type": "ListItem",
             position: 1,
             name: "Plinical",
-            url: `${SITE_URL}/projects/mtx-clinic-app`,
+            url: `${SITE_URL}/projects/plinical`,
           },
           {
             "@type": "ListItem",
             position: 2,
+            name: "theodorosmentis.com",
+            url: `${SITE_URL}/projects/portfolio-website`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
             name: "Stoney Holiday Lets",
             url: `${SITE_URL}/projects/stoney-holiday-lets`,
           },
@@ -207,15 +214,15 @@ export const routeMeta = {
       ]),
     ],
   },
-  "/projects/mtx-clinic-app": {
+  "/projects/plinical": {
     title: "Plinical | Theodoros Mentis",
     description: CLINIC_PAGE_DESCRIPTION,
-    canonicalPath: "/projects/mtx-clinic-app",
+    canonicalPath: "/projects/plinical",
     ogType: "article",
     jsonLd: [
       {
         "@type": "SoftwareApplication",
-        "@id": `${SITE_URL}/projects/mtx-clinic-app#work`,
+        "@id": `${SITE_URL}/projects/plinical#work`,
         name: "Plinical",
         description: CLINIC_PAGE_DESCRIPTION,
         applicationCategory: "BusinessApplication",
@@ -225,7 +232,28 @@ export const routeMeta = {
       breadcrumb([
         { name: "Home", path: "/" },
         { name: "Projects", path: "/projects" },
-        { name: "Plinical", path: "/projects/mtx-clinic-app" },
+        { name: "Plinical", path: "/projects/plinical" },
+      ]),
+    ],
+  },
+  "/projects/portfolio-website": {
+    title: "theodorosmentis.com | Theodoros Mentis",
+    description: PORTFOLIO_PAGE_DESCRIPTION,
+    canonicalPath: "/projects/portfolio-website",
+    ogType: "article",
+    jsonLd: [
+      {
+        "@type": "CreativeWork",
+        "@id": `${SITE_URL}/projects/portfolio-website#work`,
+        name: "theodorosmentis.com",
+        description: PORTFOLIO_PAGE_DESCRIPTION,
+        url: SITE_URL,
+        author: personRef,
+      },
+      breadcrumb([
+        { name: "Home", path: "/" },
+        { name: "Projects", path: "/projects" },
+        { name: "theodorosmentis.com", path: "/projects/portfolio-website" },
       ]),
     ],
   },
@@ -272,31 +300,31 @@ export const routeMeta = {
             "@type": "ListItem",
             position: 1,
             name: "Plinical",
-            url: `${SITE_URL}/projects/mtx-clinic-app`,
+            url: `${SITE_URL}/projects/plinical`,
           },
           {
             "@type": "ListItem",
             position: 2,
+            name: "theodorosmentis.com",
+            url: `${SITE_URL}/projects/portfolio-website`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
             name: "URL Shortener - Mikrouli.link",
             url: `${SITE_URL}/projects/url-shortener`,
           },
           {
             "@type": "ListItem",
-            position: 3,
+            position: 4,
             name: "JepeNotes - React Notes App",
             url: `${SITE_URL}/projects/notes-app`,
           },
           {
             "@type": "ListItem",
-            position: 4,
+            position: 5,
             name: "React Color Palette Generator",
             url: `${SITE_URL}/projects/color-palette-generator`,
-          },
-          {
-            "@type": "ListItem",
-            position: 5,
-            name: "Personal Portfolio Website",
-            url: `${SITE_URL}/projects/portfolio-website`,
           },
         ],
       },

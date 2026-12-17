@@ -6,6 +6,7 @@ import {
   archiveImageSrcSet,
   archiveImageSizes,
   engineeringProjects,
+  projectCollectionLabels,
   projectTaxonomyLabel,
   publicProjectDescription,
   type NormalizedProject,
@@ -68,7 +69,7 @@ const ArchiveCard: React.FC<{ project: NormalizedProject }> = ({ project }) => {
           {publicProjectDescription(project)}
         </p>
         <p className="mt-4 font-mono text-[11px] text-[var(--v2-soft)]">
-          {labelize(project.domain)} · {labelize(project.source)}
+          {projectCollectionLabels[project.collection]}
         </p>
       </div>
     </Link>
@@ -186,6 +187,25 @@ const ProjectsArchive: React.FC<ProjectsArchiveProps> = ({
             {options.workType.map((value) => (
               <option key={value} value={value}>
                 {labelize(value)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="mb-2 block font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--v2-soft)]">
+            Collection
+          </span>
+          <select
+            value={query.collection}
+            onChange={(event) =>
+              updateQuery({ collection: event.target.value, page: 1 })
+            }
+            className={selectClass}
+          >
+            <option value="">All collections</option>
+            {options.collection.map((value) => (
+              <option key={value} value={value}>
+                {projectCollectionLabels[value]}
               </option>
             ))}
           </select>

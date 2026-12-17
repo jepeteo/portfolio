@@ -10,14 +10,23 @@ import {
 } from "./engineeringCatalog"
 
 describe("engineering catalog", () => {
-  it("shows a small public collection that includes MTX Clinic", () => {
-    expect(engineeringCatalog.some((entry) => entry.id === "mtx-clinic-app")).toBe(
-      true
-    )
+  it("lists production applications before tools and experiments", () => {
+    expect(engineeringCatalog.map((entry) => entry.id)).toEqual([
+      "plinical",
+      "portfolio-website",
+      "url-shortener",
+      "notes-app",
+      "color-palette-generator",
+    ])
+    expect(engineeringCatalog[0]?.href).toBe("/projects/plinical")
+    expect(engineeringCatalog[1]?.href).toBe("/projects/portfolio-website")
+    expect(engineeringCatalog[1]?.title).toBe("theodorosmentis.com")
     expect(engineeringCatalog.some((entry) => entry.id === "mtx-studio")).toBe(
       false
     )
+    expect(engineeringCatalog.some((entry) => entry.confidential)).toBe(false)
     expect(engineeringCatalog.length).toBeLessThan(10)
+    expect(engineeringGroups[0]?.title).toBe("Production applications & SaaS")
     expect(engineeringGroups.every((group) => group.items.length > 0)).toBe(true)
   })
 
@@ -29,7 +38,7 @@ describe("engineering catalog", () => {
     expect(fintechPath.body).toBe(FINTECH_SPECIALIZATION)
     expect(fintechPath.body.toLowerCase()).not.toContain("bank")
     expect(fintechPath.roadmapBody.toLowerCase()).not.toMatch(/regulat|bank|employed/)
-    const plinical = engineeringCatalog.find((entry) => entry.id === "mtx-clinic-app")
+    const plinical = engineeringCatalog.find((entry) => entry.id === "plinical")
     expect(plinical?.confidential).not.toBe(true)
     expect(plinical?.summary.toLowerCase()).not.toContain("pre-launch")
     const experience = JSON.stringify(jobs).toLowerCase()

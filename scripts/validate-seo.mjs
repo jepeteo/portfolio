@@ -234,12 +234,12 @@ function validatePrerender() {
       errors.push("prerender: /projects missing ItemList JSON-LD")
     }
 
-    if (route === "/projects/mtx-clinic-app") {
+    if (route === "/projects/plinical") {
       if (!html.includes('"@type": "SoftwareApplication"')) {
-        errors.push("prerender: MTX missing SoftwareApplication JSON-LD")
+        errors.push("prerender: Plinical missing SoftwareApplication JSON-LD")
       }
       if (!html.includes("Publicly launched, staff-focused clinic management SaaS")) {
-        errors.push("prerender: MTX missing authored description")
+        errors.push("prerender: Plinical missing authored description")
       }
       if (/pre-launch|launch readiness|not a public product/i.test(html)) {
         errors.push("prerender: MTX still describes a pre-launch or non-public product")
@@ -248,7 +248,19 @@ function validatePrerender() {
         errors.push("prerender: MTX missing the public/authenticated/confidential boundary")
       }
       if (!html.includes(OG_IMAGE)) {
-        errors.push("prerender: MTX should keep generic social-card OG image")
+        errors.push("prerender: Plinical should keep generic social-card OG image")
+      }
+      if (html.includes("/projects/mtx-clinic-app")) {
+        errors.push("prerender: Plinical canonical must not point at the old path")
+      }
+    }
+
+    if (route === "/projects/portfolio-website") {
+      if (!html.includes("static HTML prerendering")) {
+        errors.push("prerender: portfolio case study missing authored description")
+      }
+      if (!html.includes('rel="canonical" href="https://www.theodorosmentis.com/projects/portfolio-website"')) {
+        errors.push("prerender: portfolio case study canonical mismatch")
       }
     }
 

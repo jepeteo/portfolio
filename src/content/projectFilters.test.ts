@@ -54,6 +54,18 @@ describe("project filters", () => {
     expect(mtx?.description).not.toMatch(/24\/7|2-hour|guarantee/i)
   })
 
+  it("lists this site ahead of the other production cards", () => {
+    const result = applyProjectQuery(projects, defaultProjectQuery)
+    const production = result.items.filter(
+      (project) => project.collection === "production"
+    )
+
+    expect(production[0]?.id).toBe("portfolio-website")
+    expect(production.some((project) => project.id === "url-shortener")).toBe(
+      true
+    )
+  })
+
   it("maps legacy project tabs to taxonomy query params", () => {
     expect(mapLegacyProjectTab("wordpress")).toBe("source=wordpress")
     expect(mapLegacyProjectTab("client")).toBe("ownership=client")

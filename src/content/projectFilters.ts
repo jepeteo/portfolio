@@ -1,9 +1,11 @@
-import type {
-  NormalizedProject,
-  ProjectDomain,
-  ProjectOwnership,
-  ProjectSource,
-  ProjectWorkType,
+import {
+  projectCollectionOrder,
+  type NormalizedProject,
+  type ProjectCollection,
+  type ProjectDomain,
+  type ProjectOwnership,
+  type ProjectSource,
+  type ProjectWorkType,
 } from "./projectTaxonomy"
 
 export const PROJECT_PAGE_SIZES = [12, 24] as const
@@ -18,6 +20,7 @@ export type ProjectQuery = {
   domain: string
   workType: string
   source: string
+  collection: string
   engineering: boolean | null
   sort: ProjectSort
   page: number
@@ -30,6 +33,7 @@ export const defaultProjectQuery: ProjectQuery = {
   domain: "",
   workType: "",
   source: "",
+  collection: "",
   engineering: null,
   sort: "featured",
   page: 1,
@@ -62,6 +66,7 @@ export const parseProjectQuery = (search: string): ProjectQuery => {
     domain: params.get("domain") || "",
     workType: params.get("workType") || "",
     source: params.get("source") || "",
+    collection: params.get("collection") || "",
     engineering:
       engineering === "1" ? true : engineering === "0" ? false : null,
     sort: isSort(sort) ? sort : "featured",
@@ -84,6 +89,9 @@ export const serializeProjectQuery = (
     params.set("workType", query.workType)
   }
   if (query.source && !omit.includes("source")) params.set("source", query.source)
+  if (query.collection && !omit.includes("collection")) {
+    params.set("collection", query.collection)
+  }
   if (query.engineering === true && !omit.includes("engineering")) {
     params.set("engineering", "1")
   }
@@ -108,6 +116,7 @@ const matchesQuery = (project: NormalizedProject, query: ProjectQuery) => {
   if (query.domain && project.domain !== query.domain) return false
   if (query.workType && project.workType !== query.workType) return false
   if (query.source && project.source !== query.source) return false
+  if (query.collection && project.collection !== query.collection) return false
   if (query.engineering === true && !project.engineering) return false
   if (query.engineering === false && project.engineering) return false
 
@@ -120,6 +129,7 @@ const matchesQuery = (project: NormalizedProject, query: ProjectQuery) => {
     project.ownership,
     project.domain,
     project.workType,
+    project.collection,
     ...project.technologies,
   ]
     .join(" ")
@@ -140,9 +150,17 @@ export const sortProjects = (
       case "source":
         return a.source.localeCompare(b.source) || a.title.localeCompare(b.title)
       case "featured":
-      default:
+      default: {
+        const rankA = projectCollectionOrder.indexOf(a.collection)
+        const rankB = projectCollectionOrder.indexOf(b.collection)
+        if (rankA !== rankB) return rankA - rankB
+        // Keep this site's case study at the front of its collection.
+        const flagshipA = a.id === "portfolio-website" ? 0 : 1
+        const flagshipB = b.id === "portfolio-website" ? 0 : 1
+        if (flagshipA !== flagshipB) return flagshipA - flagshipB
         if (a.featured !== b.featured) return a.featured ? -1 : 1
         return a.title.localeCompare(b.title)
+      }
     }
   })
   return copy
@@ -173,4 +191,7 @@ export const projectFilterOptions = (projects: NormalizedProject[]) => ({
   domain: [...new Set(projects.map((project) => project.domain))].sort() as ProjectDomain[],
   workType: [...new Set(projects.map((project) => project.workType))].sort() as ProjectWorkType[],
   source: [...new Set(projects.map((project) => project.source))].sort() as ProjectSource[],
+  collection: projectCollectionOrder.filter((collection) =>
+    projects.some((project) => project.collection === collection)
+  ) as ProjectCollection[],
 })

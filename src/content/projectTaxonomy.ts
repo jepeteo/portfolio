@@ -42,6 +42,10 @@ const TAXONOMY_LABELS: Record<string, string> = {
   "web-app": "Web app",
   "full-stack": "Full-Stack",
   "own-company": "Own company",
+  production: "Production applications & SaaS",
+  "client-employer": "Client & employer projects",
+  experiment: "Technical experiments",
+  "wordpress-archive": "Historical WordPress archive",
 }
 
 export const projectTaxonomyLabel = (value: string) =>
@@ -95,12 +99,12 @@ export const engineeringTrackOrder: EngineeringTrack[] = [
 ]
 
 export const engineeringTrackLabels: Record<EngineeringTrack, string> = {
-  applications: "Applications",
+  applications: "Production applications & SaaS",
   "internal-tools": "Internal tools",
   infrastructure: "Infrastructure",
   automation: "Automation",
-  "open-source": "Open source",
-  experiments: "Experiments",
+  "open-source": "Open-source tools",
+  experiments: "Technical experiments",
 }
 
 /**
@@ -113,7 +117,34 @@ export const publicEngineeringTracks: Partial<
   "url-shortener": "applications",
   "notes-app": "open-source",
   "color-palette-generator": "experiments",
-  "portfolio-website": "open-source",
+  "portfolio-website": "applications",
+}
+
+/**
+ * Public archive groups. Production applications stay ahead of the
+ * historical WordPress archive in the default project sort.
+ */
+export type ProjectCollection =
+  | "production"
+  | "client-employer"
+  | "open-source"
+  | "experiment"
+  | "wordpress-archive"
+
+export const projectCollectionOrder: ProjectCollection[] = [
+  "production",
+  "client-employer",
+  "open-source",
+  "experiment",
+  "wordpress-archive",
+]
+
+export const projectCollectionLabels: Record<ProjectCollection, string> = {
+  production: "Production applications & SaaS",
+  "client-employer": "Client & employer projects",
+  "open-source": "Open-source tools",
+  experiment: "Technical experiments",
+  "wordpress-archive": "Historical WordPress archive",
 }
 
 export type NormalizedProject = {
@@ -133,8 +164,30 @@ export type NormalizedProject = {
   source: ProjectSource
   engineering: boolean
   engineeringTrack?: EngineeringTrack
+  collection: ProjectCollection
   year?: string
   employerCode?: string
+}
+
+export const collectionFor = (project: {
+  source: ProjectSource
+  ownership: ProjectOwnership
+  engineeringTrack?: EngineeringTrack
+  githubUrl?: string
+}): ProjectCollection => {
+  if (project.source === "wordpress") return "wordpress-archive"
+  if (project.engineeringTrack === "applications") return "production"
+  if (project.engineeringTrack === "experiments") return "experiment"
+  if (project.engineeringTrack === "open-source") return "open-source"
+  if (
+    project.ownership === "client" ||
+    project.ownership === "employer" ||
+    project.ownership === "own-company"
+  ) {
+    return "client-employer"
+  }
+  if (project.githubUrl) return "open-source"
+  return "production"
 }
 
 const EMPLOYER_CODES = new Set(["gron", "gtouch", "glbt"])
@@ -183,23 +236,27 @@ export const workTypeFromTags = (tags?: string | string[]): ProjectWorkType => {
 
 export const normalizeWordPressProject = (
   project: Project
-): NormalizedProject => ({
-  id: project.id,
-  slug: project.id,
-  title: project.prName,
-  description: project.prDescription,
-  url: project.prUrl,
-  imageSlug: project.prImageSlug,
-  ownership: ownershipFromEmployer(project.prEmployer),
-  domain: domainFromWordPressType(project.prType),
-  technologies: project.tech ?? [],
-  workType: workTypeFromTags(project.prTags),
-  featured: Boolean(project.prFeatured),
-  confidential: false,
-  source: "wordpress",
-  engineering: false,
-  employerCode: project.prEmployer,
-})
+): NormalizedProject => {
+  const ownership = ownershipFromEmployer(project.prEmployer)
+  return {
+    id: project.id,
+    slug: project.id,
+    title: project.prName,
+    description: project.prDescription,
+    url: project.prUrl,
+    imageSlug: project.prImageSlug,
+    ownership,
+    domain: domainFromWordPressType(project.prType),
+    technologies: project.tech ?? [],
+    workType: workTypeFromTags(project.prTags),
+    featured: Boolean(project.prFeatured),
+    confidential: false,
+    source: "wordpress",
+    engineering: false,
+    collection: collectionFor({ source: "wordpress", ownership }),
+    employerCode: project.prEmployer,
+  }
+}
 
 export const normalizeWebProject = (project: WebProject): NormalizedProject => {
   const ownership: ProjectOwnership =
@@ -211,6 +268,7 @@ export const normalizeWebProject = (project: WebProject): NormalizedProject => {
           : "personal"
         : "client"
 
+  const engineeringTrack = publicEngineeringTracks[project.id]
   return {
     id: project.id,
     slug: project.id,
@@ -226,8 +284,14 @@ export const normalizeWebProject = (project: WebProject): NormalizedProject => {
     featured: project.featured,
     confidential: false,
     source: "web",
-    engineering: Boolean(publicEngineeringTracks[project.id]),
-    engineeringTrack: publicEngineeringTracks[project.id],
+    engineering: Boolean(engineeringTrack),
+    engineeringTrack,
+    collection: collectionFor({
+      source: "web",
+      ownership,
+      engineeringTrack,
+      githubUrl: project.githubUrl,
+    }),
     year: project.year,
   }
 }
@@ -238,27 +302,39 @@ export const publicProjectDescription = (
 
 export const normalizeReactProject = (
   project: ReactShowcaseProject
-): NormalizedProject => ({
-  id: project.id,
-  slug: project.id,
-  title: project.title,
-  description: publicProjectDescription({
+): NormalizedProject => {
+  const ownership: ProjectOwnership = project.githubUrl
+    ? "open-source"
+    : "personal"
+  const engineeringTrack = publicEngineeringTracks[project.id]
+  return {
     id: project.id,
-    description: project.description,
-  }),
-  url: project.liveUrl,
-  githubUrl: project.githubUrl,
-  ownership: project.githubUrl ? "open-source" : "personal",
-  domain: "web-app",
-  technologies: project.technologies,
-  workType: "build",
-  featured: project.id === "jepeteo" ? false : Boolean(project.featured),
-  confidential: false,
-  source: "react",
-  engineering: Boolean(publicEngineeringTracks[project.id]),
-  engineeringTrack: publicEngineeringTracks[project.id],
-  year: project.date,
-})
+    slug: project.id,
+    title: project.title,
+    description: publicProjectDescription({
+      id: project.id,
+      description: project.description,
+    }),
+    url: project.liveUrl,
+    githubUrl: project.githubUrl,
+    ownership,
+    domain: "web-app",
+    technologies: project.technologies,
+    workType: "build",
+    featured: project.id === "jepeteo" ? false : Boolean(project.featured),
+    confidential: false,
+    source: "react",
+    engineering: Boolean(engineeringTrack),
+    engineeringTrack,
+    collection: collectionFor({
+      source: "react",
+      ownership,
+      engineeringTrack,
+      githubUrl: project.githubUrl,
+    }),
+    year: project.date,
+  }
+}
 
 export const allNormalizedProjects = (): NormalizedProject[] => {
   const wordpress = wordpressProjects.map(normalizeWordPressProject)

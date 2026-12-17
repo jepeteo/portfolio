@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 import {
   adjacentCaseStudies,
+  caseStudyPath,
   featuredCaseStudies,
+  permanentProjectRedirects,
   projectImageSrc,
   typicalRescueEngagement,
 } from "./caseStudies"
@@ -22,33 +24,60 @@ describe("featured case studies", () => {
     expect(projectImageSrc()).toBeUndefined()
   })
 
-  it("presents Plinical as a launched SaaS and Stoney as a live WordPress case", () => {
-    const mtx = featuredCaseStudies.find((study) => study.id === "mtx-clinic-app")
+  it("keeps Plinical launched and factual, and Stoney as a live WordPress case", () => {
+    const plinical = featuredCaseStudies.find((study) => study.id === "plinical")
+    const portfolio = featuredCaseStudies.find(
+      (study) => study.id === "portfolio-website"
+    )
     const stoney = featuredCaseStudies.find(
       (study) => study.id === "stoney-holiday-lets"
     )
+    const plinicalCopy = JSON.stringify(plinical).toLowerCase()
 
-    expect(mtx?.title).toBe("Plinical")
-    expect(mtx?.id).toBe("mtx-clinic-app")
-    expect(mtx?.confidential).not.toBe(true)
-    expect(mtx?.url).toBeUndefined()
-    expect(mtx?.outcome).toBeUndefined()
-    expect(mtx?.status).toContain("Publicly launched")
-    expect(mtx?.projectType).toContain("Staff-focused clinic management SaaS")
-    expect(mtx?.constraints).toContain("customer data stay confidential")
-    expect(mtx?.approach).toContain("centralizes")
-    const mtxText = JSON.stringify(mtx).toLowerCase()
-    expect(mtxText).not.toContain("pre-launch")
-    expect(mtxText).not.toContain("launch readiness")
-    expect(mtxText).not.toContain("not a public product")
-    expect(mtxText).not.toContain("not public")
-    expect(mtxText).not.toContain("production")
-    expect(mtxText).not.toContain("patient")
+    expect(plinical?.title).toBe("Plinical")
+    expect(caseStudyPath(plinical!)).toBe("/projects/plinical")
+    expect(plinical?.confidential).not.toBe(true)
+    expect(plinical?.url).toBeUndefined()
+    expect(plinical?.status).toContain("Publicly launched")
+    expect(plinical?.projectType).toContain("Staff-focused clinic management SaaS")
+    expect(plinical?.constraints).toContain("customer data stay confidential")
+    expect(plinical?.approach).toContain("centralizes")
+    expect(plinical?.stack).toEqual([
+      "Next.js",
+      "TypeScript",
+      "Tailwind",
+      "Role-based access",
+    ])
+    expect(plinicalCopy).not.toContain("pre-launch")
+    expect(plinicalCopy).not.toContain("launch readiness")
+    expect(plinicalCopy).not.toContain("not a public product")
+    expect(plinicalCopy).not.toContain("not public")
+    expect(plinicalCopy).not.toContain("production")
+    expect(plinicalCopy).not.toContain("patient")
+    expect(plinicalCopy).not.toMatch(/hipaa|gdpr|iso\s*27001/)
+    expect(plinicalCopy).not.toMatch(/\d+(\.\d+)?\s*%/)
+    expect(portfolio?.title).toBe("theodorosmentis.com")
+    expect(portfolio?.url).toBe("https://theodorosmentis.com/")
+    expect(portfolio?.engineeringDecisions?.toLowerCase()).toContain(
+      "content-security-policy"
+    )
+    expect(portfolio?.engineeringDecisions?.toLowerCase()).not.toContain(
+      "report-only"
+    )
     expect(stoney?.url).toContain("stoneyholidaylets")
     expect(stoney?.imageSlug).toBeTruthy()
-    expect(featuredCaseStudies[0]?.id).toBe("mtx-clinic-app")
-    expect(adjacentCaseStudies("mtx-clinic-app").next?.id).toBe(
-      "stoney-holiday-lets"
-    )
+    expect(featuredCaseStudies.map((study) => study.id)).toEqual([
+      "plinical",
+      "portfolio-website",
+      "stoney-holiday-lets",
+    ])
+    expect(adjacentCaseStudies("plinical").next?.id).toBe("portfolio-website")
+    expect(permanentProjectRedirects).toEqual([
+      {
+        source: "/projects/mtx-clinic-app",
+        destination: "/projects/plinical",
+        status: 308,
+      },
+    ])
   })
 })

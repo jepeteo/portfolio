@@ -10,15 +10,13 @@ import {
   allNormalizedProjects,
   publicProjectDescription,
 } from "../content/projectTaxonomy"
-import { featuredCaseStudies } from "../content/caseStudies"
+import { caseStudyBySlug } from "../content/caseStudies"
 import { v2PrimaryButton, v2SecondaryButton } from "../components/ui/v2Styles"
 
 const ProjectDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>()
   const project = allNormalizedProjects().find((item) => item.slug === slug)
-  const study = featuredCaseStudies.find(
-    (item) => item.id === slug || item.sourceProjectId === slug
-  )
+  const study = slug ? caseStudyBySlug(slug) : undefined
 
   const title = study?.title ?? project?.title ?? "Project"
   const path = `/projects/${slug ?? ""}`
