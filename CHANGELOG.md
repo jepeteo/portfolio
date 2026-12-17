@@ -30,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Homepage certifications preview is an 8-item cross-disciplinary selection. All 69 credentials remain on /certifications.
 - Page and section reveals complete in about 350ms. Header navigation no longer fades in over a long delay.
 - Contact form sets `aria-invalid` only when a field has a validation error. Valid or untouched fields omit the attribute.
-- Analytics (PostHog, Vercel Analytics / Speed Insights) stay off in local DEV and localhost previews.
+- Vercel Web Analytics records page views and custom conversion events on the deployed site. Each event has at most two non-personal properties, with no name, email, message, or query string. The scripts stay off in local development. No separate product-analytics package is loaded.
 - Unknown URLs now serve `dist/404.html` with HTTP 404 and `noindex,follow` before JavaScript. Valid archive project pages are prerendered as static shells.
 - Homepage H1 paints without framer-motion. Below-fold homepage sections load after the first idle/frame so they do not compete with LCP.
 - Critical Inter 400 / Space Grotesk 700 faces are served once from `/fonts` (preloaded) instead of duplicating fontsource copies.
@@ -81,11 +81,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Image loads eagerly with `fetchPriority="high"`
   - Expected improvement: 13.6s → <2.5s LCP
 
-- **Deferred PostHog Analytics** - Analytics load after page interactive
+- **Analytics** - No product-analytics script is loaded with the page
 
-  - Lazy load PostHog with `React.lazy()` and `requestIdleCallback`
-  - Removed static imports from critical path
-  - Expected improvement: 5.7s JS execution moved off main thread
+  - Vercel Web Analytics and Speed Insights remain available on the deployed site
+  - They stay off in local development
 
 - **Style & Layout Optimization** - Reduced recalculation work
   - Hide decorative grid patterns on mobile (<768px)

@@ -193,35 +193,9 @@ const endpoints = ["https://your-analytics-endpoint.com/api/track"]
 
 ````~~
 
-✅ **IMPLEMENTED:** PostHog Analytics Integration
-- ✅ Real-time error tracking and performance monitoring
-- ✅ User journey analytics and behavior tracking
-- ✅ Contact form conversion tracking and lead identification
-- ✅ Core Web Vitals monitoring with performance alerts
-- ✅ Portfolio-specific event tracking (project views, skills interactions, CV downloads)
-- ✅ Privacy-compliant analytics with GDPR considerations
-- ✅ Development and production environment support
-- ✅ Session recordings and user behavior insights
-- ✅ Feature flags support for A/B testing
-- ✅ Comprehensive dashboard and alerting system
+✅ **REMOVED:** The earlier product-analytics client and the production monitor that reported into it are no longer part of this site. Vercel Web Analytics and Speed Insights remain the only deployed measurements. Conversion events go through Vercel Web Analytics with at most two non-personal properties.
 
-**Files Added/Modified:**
-- `src/utils/postHogAnalytics.ts` - PostHog integration and analytics utilities
-- `src/hooks/usePostHog.ts` - React hook for easy PostHog setup
-- `src/utils/productionMonitor.ts` - Updated to use PostHog instead of placeholder
-- `src/custom.d.ts` - Added PostHog environment variable types
-- `.env.example` - Added PostHog configuration variables
-- `docs/POSTHOG_SETUP.md` - Complete setup and configuration guide
-- `package.json` - Added posthog-js dependency
-
-**Environment Setup Required:**
-```bash
-VITE_POSTHOG_API_KEY=your_api_key_here
-VITE_POSTHOG_HOST=https://app.posthog.com
-VITE_ENABLE_POSTHOG=true
-````
-
-~~**Impact:** Silent failures, no actionable error insights~~ ✅ **RESOLVED: Real-time analytics with actionable insights**
+~~**Impact:** Silent failures, no actionable error insights~~ ✅ **RESOLVED for hosting metrics via Vercel. No separate product-analytics client.**
 
 ### 🟡 Performance Issues
 
@@ -289,17 +263,11 @@ const projectSchema = {
 
 #### ~~1.3 Connect Production Monitoring~~ ✅ COMPLETED
 
-~~- Set up real analytics endpoint (PostHog preferred, or alternative non-GA solution)~~
+~~- Set up a separate product-analytics endpoint~~
 ~~- Implement error alerting system~~
 ~~- Add performance budget monitoring~~
 
-✅ **COMPLETED:** PostHog Analytics Platform Integration
-- ✅ Real-time analytics endpoint with PostHog Cloud
-- ✅ Comprehensive error tracking and alerting system
-- ✅ Performance monitoring with Core Web Vitals tracking
-- ✅ User behavior analytics and conversion tracking
-- ✅ Portfolio-specific event tracking and insights
-- ✅ Privacy-compliant analytics with GDPR considerations
+✅ **REMOVED:** A separate product-analytics client is not shipped. Deployed page measurements and conversion events stay with Vercel Web Analytics and Speed Insights.
 
 ### 🟡 Phase 2: Enhanced Features (Week 2-3)
 
@@ -377,7 +345,7 @@ const projectSchema = {
 
 - [x] **Node.js 22 Migration** - Upgraded to latest LTS version
 - [x] **npm 10 Requirements** - Updated package manager version
-- [x] **PostHog Integration** - Fixed method naming and unused methods
+- [x] **Analytics client removed** - No separate product-analytics package remains
 - [x] **Documentation** - Created comprehensive SETUP.md guide
 
 ### 🟢 Phase 5: Growth Features (Future)
@@ -410,7 +378,6 @@ src/
 │ ├── PerformanceDashboard.tsx # ✅ Performance monitoring (needs real endpoint)
 │ └── ErrorBoundary.tsx # ✅ Error handling (working)
 ├── utils/
-│ ├── productionMonitor.ts # 🔴 CRITICAL: Needs real analytics endpoint
 │ ├── enhancedSEO.ts # 🟡 MISSING: Portfolio schema markup
 │ └── performanceOptimization.ts # ✅ Working but needs enhancement
 ├── assets/
@@ -431,12 +398,12 @@ src/
    - **Files**: `src/components/ModernProjects.tsx`
    - **Acceptance**: No memory leaks, proper error handling
 
-2. **Connect Production Monitor**
+2. **Production monitor**
 
-   - **Issue**: Placeholder analytics endpoint
-   - **Solution**: Connect to PostHog (preferred) or alternative analytics platform
-   - **Files**: `src/utils/productionMonitor.ts`
-   - **Acceptance**: Real error reporting working
+   - **Issue**: The monitor existed only to forward errors and page views to a product-analytics client
+   - **Solution**: Remove that client and the monitor with it
+   - **Files**: removed with the analytics client
+   - **Acceptance**: The site renders and hydrates with no analytics script
 
 3. **Add Portfolio Schema**
    - **Issue**: Missing SEO structured data
@@ -628,14 +595,14 @@ src/
 
 1. ~~**Fix Image Loading Logic**~~ ✅ **COMPLETED** in ModernProjects.tsx
 2. ~~**Implement Portfolio Schema**~~ ✅ **COMPLETED** markup with comprehensive structured data
-3. ~~**Connect Production Monitoring**~~ ✅ **COMPLETED** PostHog analytics integration (EU region)
+3. ~~**Connect Production Monitoring**~~ ✅ **REMOVED** Separate product analytics is not part of the site
 4. ~~**Service Worker Production Ready**~~ ✅ **COMPLETED** Proper deployment configuration and cleanup
 
 ### Week 1 Priorities (Updated October 22, 2025)
 
 1. ~~Complete critical fixes~~ ✅ **4/4 COMPLETED**
 2. ~~Implement enhanced SEO~~ ✅ **COMPLETED**
-3. ~~Set up proper error monitoring~~ ✅ **COMPLETED** (PostHog EU integration)
+3. ~~Set up proper error monitoring~~ ✅ **REMOVED** with the product-analytics client
 4. ~~Fix service worker deployment issues~~ ✅ **COMPLETED**
 5. ~~Performance optimization~~ ✅ **COMPLETED** (Bundle size reduced, build time improved)
 6. ~~TypeScript error resolution~~ ✅ **COMPLETED** (0 errors)
@@ -664,7 +631,7 @@ src/
 - ✅ Empty catch blocks have logging
 - ✅ Unused code removed
 - ✅ Regex patterns cleaned
-- ✅ PostHog properly integrated
+- ✅ Separate product-analytics client removed
 - ✅ Documentation comprehensive
 
 **Recent Enhancements (October 22, 2025):**
@@ -696,7 +663,7 @@ src/
 #### Infrastructure & Tooling ✅
 - ✅ **Node.js Upgrade**: Migrated to Node.js 22 (LTS)
 - ✅ **npm Version**: Updated to npm 10 requirements
-- ✅ **PostHog Fixes**: Corrected integration issues (identify vs identifyUser)
+- ✅ **Analytics**: Product-analytics client is not part of the app
 - ✅ **Documentation**: Created comprehensive SETUP.md guide
 - ✅ **ESLint Config**: Fixed module.exports error
 
@@ -709,8 +676,8 @@ src/
 #### Code Architecture ✅
 - ✅ **Performance Utilities**: Removed unused chunkName parameter
 - ✅ **Component Cleanup**: Fixed ModernExperience, ModernSkills, ModernCertificatesNew
-- ✅ **Hook Improvements**: Enhanced usePostHog, usePerformanceMonitor
-- ✅ **Production Monitor**: Fixed PostHog error tracking integration
+- ✅ **Hook Improvements**: Performance hooks no longer report to a product-analytics client
+- ✅ **Production Monitor**: Removed with the product-analytics client
 - ✅ **Dev Audit**: Removed non-existent method calls
 
 ### Previous Improvements (July 8, 2025)
@@ -723,23 +690,15 @@ src/
 
 ### Previous Improvements (January 8, 2025)
 - ✅ **Console Log Optimization**: Reduced duplicate schema validation logs
-- ✅ **PostHog Initialization**: Prevented multiple initialization attempts
-- ✅ **Development Environment**: Added .env.local with disabled PostHog for clean development
-- ✅ **Error Reduction**: Eliminated PostHog authentication errors in development
+- ✅ **Analytics**: No product-analytics script is initialized with the page
 - ✅ **Schema Validation**: Added production safeguards and improved caching
-- ✅ **PostHog EU Region Migration**: Successfully migrated from US to EU region for GDPR compliance
 - ✅ **Service Worker Production Ready**: Fixed MIME type issues, proper Vercel deployment configuration
-- ✅ **Content Security Policy (CSP)**: Updated all CSP configurations for EU PostHog domains
+- ✅ **Content Security Policy (CSP)**: Report-only policy no longer allows a product-analytics host
 - ✅ **Service Worker Console Cleanup**: Removed console logs for production-ready silent operation
-- ✅ **Production Analytics Verified**: PostHog tracking confirmed working in production environment
 
-### PostHog Analytics Integration Complete ✅
-- **Region**: EU (https://eu.i.posthog.com) for GDPR compliance
-- **Environment Variables**: Properly configured with `VITE_PUBLIC_POSTHOG_*` prefix
-- **CSP Configuration**: Updated across all files (index.html, vite.config.js, vercel.json, security configs)
-- **Service Worker**: Production-ready with proper registration and caching strategies
-- **Error Resolution**: All MIME type and registration issues resolved
-- **Production Status**: ✅ Successfully tracking events and user behavior
+### Product analytics
+- **Client**: Not shipped. Vercel Web Analytics and Speed Insights remain the deployed measurements. Conversion events use Vercel Web Analytics, capped at two non-personal properties.
+- **CSP**: Product-analytics hosts are not included. Vercel Web Analytics hosts stay allowed. Full CSP enforcement is a separate change.
 
 **🚀 NEXT FOCUS:** User Experience Enhancements and Collaborative Language Optimization
 

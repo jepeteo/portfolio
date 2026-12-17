@@ -55,10 +55,8 @@ A high-performance, accessible portfolio website built with modern web technolog
 
 ### Analytics & Monitoring
 
-- **PostHog**: Advanced analytics and feature flags
-- **Vercel Analytics**: Performance tracking
-- **Speed Insights**: Core Web Vitals monitoring
-- **Production Monitor**: Error tracking and reporting
+- **Vercel Web Analytics**: Page views and custom conversion events on the deployed site. Each event sends at most two non-personal properties.
+- **Speed Insights**: Core Web Vitals monitoring on the deployed site
 - **Accessibility Testing**: Built-in a11y checker
 
 ## 🛠️ Technologies
@@ -80,13 +78,12 @@ A high-performance, accessible portfolio website built with modern web technolog
 ### Integration & Analytics
 
 - **Resend** - Contact form email
-- **PostHog** - Product analytics
-- **Vercel Analytics** - Performance tracking
+- **Vercel Web Analytics** - Page views and conversion events on the deployed site. No name, email, message, or query string is sent.
 - **Service Workers** - Offline functionality
 
 ### Deployment Header Notes
 
-- **Content-Security-Policy**: Sent as `Content-Security-Policy-Report-Only` so Turnstile, PostHog EU, Vercel Analytics, and Speed Insights can be watched before the policy is enforced. `connect-src 'self'` covers `/api/contact`.
+- **Content-Security-Policy**: Sent as `Content-Security-Policy-Report-Only` so Turnstile, Vercel Analytics, and Speed Insights can be watched before the policy is enforced. `connect-src 'self'` covers `/api/contact`.
 - **Why headers are also on `routes`**: This project uses legacy `routes` for real HTTP 404s. While that key is set, Vercel does not apply the top-level `headers` or `redirects` entries, which is why production was missing CSP and why `/projects/technical-rescue` returned 404. The same policy and the rescue redirect are declared on `routes`.
 - **HSTS**: `max-age=63072000; includeSubDomains`. Preload is intentionally not set.
 - **CORS**: Static HTML was served with `Access-Control-Allow-Origin: *` by the platform, not by this repo. The route config deletes that header. Nothing on the site needs cross-origin reads of the documents.
@@ -130,8 +127,6 @@ cp .env.example .env
 # CSRF_SECRET=a-long-random-string
 # VITE_TURNSTILE_SITE_KEY=your_turnstile_site_key
 # TURNSTILE_SECRET_KEY=your_turnstile_secret_key
-# VITE_POSTHOG_API_KEY=your_posthog_key
-# VITE_POSTHOG_HOST=https://eu.i.posthog.com
 ```
 
 ### Development
@@ -245,7 +240,6 @@ The project uses a modern design system with:
 - ✅ Cleaned up 45 unused icon imports
 - ✅ Improved error handling across codebase
 - ✅ Added comprehensive setup documentation
-- ✅ Fixed PostHog integration issues
 - ✅ Optimized bundle size (-25% JS, -62% CSS)
 - ✅ Improved build performance (-40% build time)
 - ✅ Enhanced code quality (181 → 173 ESLint warnings)
@@ -266,14 +260,6 @@ PUBLIC_SITE_ORIGIN=https://www.theodorosmentis.com
 CSRF_SECRET=a-long-random-string
 VITE_TURNSTILE_SITE_KEY=your_turnstile_site_key
 TURNSTILE_SECRET_KEY=your_turnstile_secret_key
-
-# PostHog Analytics
-VITE_POSTHOG_API_KEY=your_posthog_key
-VITE_POSTHOG_HOST=https://eu.i.posthog.com
-VITE_ENABLE_POSTHOG=true
-
-# Monitoring
-VITE_ENABLE_MONITORING=true
 ```
 
 ## 📚 Documentation

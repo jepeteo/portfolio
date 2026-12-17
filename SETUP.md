@@ -63,23 +63,12 @@ The public mailto on the site stays `contact@theodorosmentis.com`. Local develop
 
 ### Optional: Analytics
 
-#### PostHog (Development/Production Analytics)
-
-```bash
-VITE_ENABLE_POSTHOG=true
-VITE_PUBLIC_POSTHOG_KEY=your_posthog_key
-VITE_PUBLIC_POSTHOG_HOST=https://eu.i.posthog.com
-```
-
-When `VITE_ENABLE_POSTHOG=true` outside local development, PostHog uses memory persistence and does not write a cookie or a stored analytics identifier. Set the flag to `true` for that cookieless mode, or leave it unset to send no PostHog events. Confirm the deployed value matches the mode you want. Do not commit the key.
-
-**Note**: Vercel Analytics works automatically when deployed to Vercel - no setup needed!
+Vercel Web Analytics and Speed Insights run on the deployed site. Web Analytics also receives the site's conversion events (`cta_click`, `lead_form_start`, `lead_form_error`, `generate_lead`, and the other events in `src/utils/track.ts`). Each event is limited to two short, non-personal properties. No analytics key is required, and the scripts stay off in local development. This repository does not ship a separate product-analytics package.
 
 ### Feature Flags
 
 ```bash
 # Enable/disable features
-VITE_ENABLE_MONITORING=true
 VITE_ENABLE_PERFORMANCE_DASHBOARD=true
 VITE_ENABLE_SERVICE_WORKER=true
 VITE_ENABLE_OFFLINE_MODE=true

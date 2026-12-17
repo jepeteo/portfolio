@@ -1,7 +1,6 @@
 import React, { Suspense, lazy, useEffect, useState } from "react"
 import Hero from "../components/sections/Hero"
 import { useEnhancedSEO, defaultSEOConfig } from "../utils/enhancedSEO"
-import { useTheme } from "../context/ThemeContext"
 
 const ProofHighlights = lazy(
   () => import("../components/sections/ProofHighlights")
@@ -47,22 +46,7 @@ function shouldRenderHomeBelowFold() {
 }
 
 const HomePage: React.FC = () => {
-  const { isDark } = useTheme()
   const [showBelowFold, setShowBelowFold] = useState(shouldRenderHomeBelowFold)
-
-  useEffect(() => {
-    import("../utils/productionMonitor").then(({ default: productionMonitor }) => {
-      productionMonitor.trackPageView()
-    })
-  }, [])
-
-  useEffect(() => {
-    import("../utils/productionMonitor").then(({ default: productionMonitor }) => {
-      productionMonitor.trackEvent("theme_change", {
-        theme: isDark ? "dark" : "light",
-      })
-    })
-  }, [isDark])
 
   // Paint the LCP hero first; defer the rest of the homepage until after the
   // next frame (or idle) so framer-motion sections do not compete with H1.

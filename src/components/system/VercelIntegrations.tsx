@@ -1,31 +1,29 @@
-import React, { useEffect, useState } from "react"
-import { Analytics } from "@vercel/analytics/react"
-import { SpeedInsights } from "@vercel/speed-insights/react"
+import React, { useEffect } from "react"
+import { inject } from "@vercel/analytics"
+import { injectSpeedInsights } from "@vercel/speed-insights"
 
-const isLocalHost = () => {
-  if (typeof window === "undefined") return false
+function isLocalHost() {
   const host = window.location.hostname
   return host === "localhost" || host === "127.0.0.1" || host === "[::1]"
 }
 
+/**
+ * Loads Vercel Web Analytics and Speed Insights after hydration.
+ * The component always renders null, so the application tree never swaps
+ * and prerendered HTML is not remounted when measurement starts.
+ * Local development and localhost previews skip the scripts to avoid
+ * requests for /_vercel/insights/script.js.
+ */
 export const VercelIntegrations: React.FC = () => {
-  const [enabled, setEnabled] = useState(false)
-
   useEffect(() => {
-    // Avoid preview/localhost 404s on /_vercel/insights/script.js.
-    // Stay unmounted for the first render so hydration matches the prerender.
     if (import.meta.env.DEV || isLocalHost()) return
-    setEnabled(true)
+    try {
+      inject({ framework: "react", debug: false, mode: "production" })
+      injectSpeedInsights({ framework: "react", debug: false })
+    } catch {
+      // Measurement must not affect the site.
+    }
   }, [])
 
-  if (!enabled) {
-    return null
-  }
-
-  return (
-    <>
-      <Analytics debug={false} />
-      <SpeedInsights debug={false} />
-    </>
-  )
+  return null
 }
