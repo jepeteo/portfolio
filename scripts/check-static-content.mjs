@@ -29,7 +29,11 @@ const keyRoutes = [
   {
     route: "/",
     minWords: 400,
-    phrases: ["reliable digital systems", "Featured case studies"],
+    phrases: [
+      "reliable software systems",
+      "Featured engineering case studies",
+      "Discuss an engineering opportunity",
+    ],
   },
   {
     route: "/about",
@@ -64,7 +68,7 @@ const keyRoutes = [
   {
     route: "/engineering",
     minWords: 120,
-    phrases: ["Applications, tools, and technical experiments."],
+    phrases: ["Applications, SaaS products, and technical experiments."],
   },
   {
     route: "/projects",

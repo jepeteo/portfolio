@@ -14,23 +14,56 @@ describe("Hero CTA accessibility", () => {
     )
 
     const requestCta = screen.getByRole("link", {
-      name: /discuss an engineering contract/i,
+      name: /discuss an engineering opportunity/i,
     })
-    const projectsCta = screen.getByRole("link", {
-      name: /view selected work/i,
+    const engineeringCta = screen.getByRole("link", {
+      name: /explore my engineering work/i,
     })
 
     expect(requestCta).toHaveAttribute(
       "href",
       "/contact?type=engineering-contract"
     )
-    expect(projectsCta).toHaveAttribute("href", "/projects")
+    expect(engineeringCta).toHaveAttribute("href", "/engineering")
     expect(
-      screen.getByRole("link", { name: /i need help with a website/i })
-    ).toHaveAttribute("href", "/contact")
+      screen.getByRole("link", { name: /view portfolio projects/i })
+    ).toHaveAttribute("href", "/projects")
     expect(
-      screen.getByRole("link", { name: /emergency help/i })
+      screen.getByRole("link", { name: /website and technical support/i })
+    ).toHaveAttribute("href", "/services")
+    expect(
+      screen.getByRole("link", { name: /emergency website help/i })
     ).toHaveAttribute("href", "/services/emergency-website-help")
+    expect(screen.getByText(/available for selected contract work/i)).toBeInTheDocument()
+    expect(
+      screen.getByText(/engineering contracts and employment enquiries are both welcome/i)
+    ).toBeInTheDocument()
+  })
+
+  it("presents an illustrative engineering profile without monitoring claims", () => {
+    render(
+      <ThemeProvider>
+        <MemoryRouter>
+          <Hero />
+        </MemoryRouter>
+      </ThemeProvider>
+    )
+
+    const profile = screen.getByRole("complementary", {
+      name: /engineering profile/i,
+    })
+    expect(profile).toHaveTextContent("ENGINEERING PROFILE")
+    expect(profile).toHaveTextContent("Senior Full-Stack Engineer")
+    expect(profile).toHaveTextContent("16+ years")
+    expect(profile).toHaveTextContent("Reliable software systems")
+    expect(profile).toHaveTextContent("Berlin / Remote Europe")
+    expect(profile).toHaveTextContent("$ engineering --focus")
+    expect(profile).toHaveTextContent("[OK] Application architecture")
+    expect(profile).toHaveTextContent("[OK] APIs and integrations")
+    expect(profile).toHaveTextContent("[OK] Security and reliability")
+    expect(profile).toHaveTextContent("[OK] Performance optimization")
+    expect(profile).toHaveTextContent("[OK] SaaS product development")
+    expect(profile.textContent ?? "").not.toMatch(/\d+\s*%|uptime|response time/i)
   })
 
   it("renders a single H1", () => {

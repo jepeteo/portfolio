@@ -2,7 +2,12 @@
 // Person and ProfessionalService are defined only here. Route JSON-LD merges this graph.
 // areaServed, sameAs, and career wording come from publicClaims.js.
 
-import { APPROVED_SAME_AS, WORK_MODE } from "../../config/publicClaims.js"
+import {
+  APPROVED_SAME_AS,
+  KNOWS_ABOUT,
+  POSITIONING_DESCRIPTION,
+  WORK_MODE,
+} from "../../config/publicClaims.js"
 
 const SITE_URL = "https://www.theodorosmentis.com"
 const SITE_EMAIL = "contact@theodorosmentis.com"
@@ -14,17 +19,6 @@ const WEBSITE_ID = `${SITE_URL}/#website`
 const SERVICE_ID = `${SITE_URL}/#service`
 
 const PERSON_IMAGE = `${SITE_URL}/images/teo-square.webp`
-
-const KNOWS_ABOUT = [
-  "WordPress Development",
-  "WooCommerce",
-  "React",
-  "TypeScript",
-  "Technical SEO",
-  "DNS and Email",
-  "Website Performance",
-  "Web Development",
-]
 
 const person = {
   "@type": "Person",
@@ -40,8 +34,7 @@ const person = {
   },
   sameAs: APPROVED_SAME_AS,
   jobTitle: "Senior Full-Stack Engineer",
-  description:
-    "Senior full-stack engineer who builds and rescues reliable digital systems. WordPress, WooCommerce, React, infrastructure and automation. Berlin-based, expanding into fintech.",
+  description: POSITIONING_DESCRIPTION,
   email: SITE_EMAIL,
   nationality: "Greek",
   address: {
@@ -57,8 +50,7 @@ const website = {
   "@id": WEBSITE_ID,
   url: `${SITE_URL}/`,
   name: `${SITE_NAME}: Senior Full-Stack Engineer`,
-  description:
-    "I build and rescue reliable digital systems. WordPress, WooCommerce, React, infrastructure and automation. Berlin-based, expanding into fintech.",
+  description: POSITIONING_DESCRIPTION,
   inLanguage: "en-US",
   publisher: { "@id": PERSON_ID },
 }

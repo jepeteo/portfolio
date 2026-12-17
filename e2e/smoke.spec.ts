@@ -1,21 +1,66 @@
 import { test, expect } from "@playwright/test"
 
-test("homepage is a decision page with dual-audience CTAs", async ({ page }) => {
+test("homepage is an engineering-first page with supporting service paths", async ({
+  page,
+  request,
+}) => {
   await page.goto("/")
   await expect(page).toHaveTitle(/Senior Full-Stack Engineer/i)
-  await expect(page.locator("h1")).toContainText(/reliable digital systems/i)
+  await expect(page.locator("h1")).toContainText(/reliable software systems/i)
   const hero = page.locator("#top")
   await expect(
-    hero.getByRole("link", { name: /discuss an engineering contract/i })
+    hero.getByRole("link", { name: /discuss an engineering opportunity/i })
   ).toHaveAttribute("href", "/contact?type=engineering-contract")
   await expect(
-    hero.getByRole("link", { name: /view selected work/i })
+    hero.getByRole("link", { name: /explore my engineering work/i })
+  ).toHaveAttribute("href", "/engineering")
+  await expect(
+    hero.getByRole("link", { name: /view portfolio projects/i })
   ).toHaveAttribute("href", "/projects")
   await expect(
-    hero.getByRole("link", { name: /i need help with a website/i })
-  ).toHaveAttribute("href", "/contact")
+    hero.getByRole("link", { name: /website and technical support/i })
+  ).toHaveAttribute("href", "/services")
+  await expect(
+    hero.getByRole("link", { name: /emergency website help/i })
+  ).toHaveAttribute("href", "/services/emergency-website-help")
+  await expect(hero.getByText("ENGINEERING PROFILE")).toBeVisible()
+  await expect(
+    hero.getByRole("complementary", { name: /engineering profile/i })
+  ).toContainText("[OK] SaaS product development")
   await expect(page.locator("#faq")).toHaveCount(0)
   await expect(page.locator("form")).toHaveCount(0)
+
+  await hero.getByRole("link", { name: /discuss an engineering opportunity/i }).click()
+  await expect(page).toHaveURL(/\/contact\?type=engineering-contract/)
+  await expect(page.locator("#requestType")).toHaveValue("engineering-contract")
+  await page.goto("/")
+  await page.locator("#top").getByRole("link", { name: /explore my engineering work/i }).click()
+  await expect(page).toHaveURL(/\/engineering/)
+  await expect(
+    page.locator("#engineering-hero").getByRole("link", { name: /download cv/i })
+  ).toBeVisible()
+
+  const html = await (await request.get("/")).text()
+  const sectionIds = [
+    'id="top"',
+    'id="proof"',
+    'id="featured-case-studies"',
+    'id="engineering-direction"',
+    'id="service-paths"',
+    'id="experience-preview"',
+    'id="process"',
+    'id="certificates-preview"',
+    'id="contact-cta"',
+  ]
+  let lastIndex = -1
+  for (const id of sectionIds) {
+    const index = html.indexOf(id)
+    expect(index, id).toBeGreaterThan(lastIndex)
+    lastIndex = index
+  }
+  expect(html).toContain('href="/cv/Theodoros-Mentis-CV.pdf"')
+  expect(html).toContain("Theodoros_Mentis_CV_EN.pdf")
+  expect(html).not.toMatch(/pre-launch|launch readiness|techverse\.agency/i)
 })
 
 test("legacy hashes and primary routes resolve", async ({ page }) => {
@@ -70,7 +115,7 @@ test("unknown routes render a real 404", async ({ page, request }) => {
   const html = await response.text()
   expect(html).toMatch(/noindex/i)
   expect(html).toMatch(/Page not found|This page is not here/i)
-  expect(html).not.toMatch(/<h1>I build and rescue reliable digital systems/i)
+  expect(html).not.toMatch(/<h1[^>]*>[^<]*reliable software systems/i)
 
   await page.goto("/this-page-does-not-exist")
   await expect(page.locator("h1")).toContainText(/not here/i)

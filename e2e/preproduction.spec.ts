@@ -133,9 +133,18 @@ test("contact required fields and certification year label are honest", async ({
 
 test("case studies stay evidence-honest", async ({ page }) => {
   await page.goto("/projects/mtx-clinic-app")
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/Plinical/i)
+  await expect(page.getByText(/publicly launched/i).first()).toBeVisible()
   await expect(
-    page.getByText(/screens and the live url are not public/i).first()
+    page.getByText(/customer data stay confidential/i).first()
   ).toBeVisible()
+  await expect(page.getByText(/pre-launch|launch readiness|not a public product|not public/i)).toHaveCount(0)
+
+  await page.goto("/services")
+  await expect(page.getByRole("link", { name: /techverse/i })).toHaveAttribute(
+    "href",
+    "https://techverse.gr"
+  )
 
   await page.goto("/projects/stoney-holiday-lets")
   await expect(page.locator("h1")).toContainText(/Stoney Holiday Lets/i)

@@ -94,7 +94,7 @@ const Header: React.FC<HeaderProps> = ({ className }) => {
                 "text-xs lg:text-sm"
               )}
             >
-              {site.title} • WordPress & Systems
+              {site.title} • Applications & WordPress
             </p>
           </motion.div>
         </motion.a>

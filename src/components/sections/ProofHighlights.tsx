@@ -4,6 +4,7 @@ import V2SectionHead from "../ui/V2SectionHead"
 import { MotionSection } from "../motion"
 import { site } from "../../config/site"
 import { certificateStats } from "../../content/certificateModel"
+import { v2SecondaryButton } from "../ui/v2Styles"
 
 const ProofHighlights: React.FC = () => {
   const certTotal = certificateStats().total
@@ -25,9 +26,9 @@ const ProofHighlights: React.FC = () => {
       <div className="container relative mx-auto max-w-6xl px-6">
         <V2SectionHead
           titleId="proof-heading"
-          label="Proof"
-          title="Full-stack range, one owner."
-          copy={`Frontend, WordPress, hosting, DNS, email and technical SEO in one practical workflow. ${site.workMode}.`}
+          label="Credibility"
+          title="Professional experience you can check."
+          copy={`${site.yearsSentence} ${site.stats.projectCountPhrase}. ${site.workMode}.`}
         />
 
         <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -78,6 +79,15 @@ const ProofHighlights: React.FC = () => {
             </Link>
           </li>
         </ul>
+        <div className="mt-6">
+          <a
+            href={site.cvPath}
+            download={site.cvDownloadName}
+            className={v2SecondaryButton}
+          >
+            Download CV
+          </a>
+        </div>
       </div>
     </MotionSection>
   )

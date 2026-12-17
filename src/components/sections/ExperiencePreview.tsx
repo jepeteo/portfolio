@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react"
 import V2SectionHead from "../ui/V2SectionHead"
 import { MotionSection } from "../motion"
 import { freelanceOverlapNote, normalizedJobs } from "../../content/experienceModel"
+import { site } from "../../config/site"
 import { v2SecondaryButton } from "../ui/v2Styles"
 
 const ExperiencePreview: React.FC = () => {
@@ -26,8 +27,8 @@ const ExperiencePreview: React.FC = () => {
       <div className="container relative mx-auto max-w-6xl px-6">
         <V2SectionHead
           titleId="experience-preview-heading"
-          label="Experience"
-          title="Recent and current work."
+          label="Background"
+          title="Experience and professional background."
           copy={freelanceOverlapNote}
         />
         <ul className="grid gap-4 md:grid-cols-2">
@@ -54,6 +55,13 @@ const ExperiencePreview: React.FC = () => {
           <Link to="/about" className={v2SecondaryButton}>
             About
           </Link>
+          <a
+            href={site.cvPath}
+            download={site.cvDownloadName}
+            className={v2SecondaryButton}
+          >
+            Download CV
+          </a>
         </div>
       </div>
     </MotionSection>

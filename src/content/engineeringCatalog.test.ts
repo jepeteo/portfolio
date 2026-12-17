@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest"
+import { FINTECH_SPECIALIZATION } from "../config/publicClaims.js"
+import jobs from "../assets/jobExperience.json"
 import { normalizeCertificates } from "./certificateModel"
 import {
   engineeringCatalog,
@@ -24,7 +26,16 @@ describe("engineering catalog", () => {
     expect(fintechPath.roadmapHeading).toBe("Current learning roadmap")
     expect(fintechPath.roadmapBody.toLowerCase()).not.toContain("bank")
     expect(fintechPath.roadmapBody.toLowerCase()).not.toContain("employed")
+    expect(fintechPath.body).toBe(FINTECH_SPECIALIZATION)
     expect(fintechPath.body.toLowerCase()).not.toContain("bank")
+    expect(fintechPath.roadmapBody.toLowerCase()).not.toMatch(/regulat|bank|employed/)
+    const plinical = engineeringCatalog.find((entry) => entry.id === "mtx-clinic-app")
+    expect(plinical?.confidential).not.toBe(true)
+    expect(plinical?.summary.toLowerCase()).not.toContain("pre-launch")
+    const experience = JSON.stringify(jobs).toLowerCase()
+    expect(experience).toContain("publicly launched")
+    expect(experience).not.toContain("pre-launch")
+    expect(experience).not.toContain("launch readiness")
   })
 
   it("curates verified fintech learning without Unity-first padding", () => {

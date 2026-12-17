@@ -25,6 +25,7 @@ import {
 import profileImage from "../../assets/images/gteo.webp"
 import type { LucideIcon } from "lucide-react"
 import { site } from "../../config/site"
+import { FINTECH_SPECIALIZATION } from "../../config/publicClaims.js"
 import { Link } from "react-router-dom"
 
 interface StatItem {
@@ -134,11 +135,11 @@ const Bio: React.FC = () => {
   >("about")
 
   const bioContent = {
-    intro: `I am Theodoros (Teo) Mentis, a Berlin-based senior full-stack engineer with 16+ years of professional experience and 400+ websites built or maintained. I have worked with WordPress since 2007 and cover the full stack, from custom themes, plugins and WooCommerce to React/Next.js, Linux hosting, DNS, email and technical SEO, including running multi-server hosting for Greekonline.gr and GlobalTouch. I co-founded MTX Studio Ltd in 2024, where I build Plinical, a multi-tenant clinic SaaS, and I am available for selected contract work.`,
+    intro: `I am Theodoros (Teo) Mentis, a Berlin-based ${site.title.toLowerCase()} with ${site.stats.yearsExperienceLabel} years of professional experience and ${site.stats.projectCountPhrase}. I have worked with WordPress since 2007 and cover the full stack, from custom themes, plugins and WooCommerce to React/Next.js, Linux hosting, DNS, email and technical SEO, including running multi-server hosting for Greekonline.gr and GlobalTouch. I co-founded MTX Studio Ltd in 2024, where I built Plinical, a publicly launched multi-tenant clinic management SaaS, and I am ${site.availability.charAt(0).toLowerCase()}${site.availability.slice(1)}.`,
 
-    passion: `The work that matters is the unglamorous layer: DNS, SSL, email, performance, technical SEO, and the last mile of a site that has to take enquiries or orders. I take a problem from the browser to the server and leave a clear record of what changed.`,
+    passion: `The work that matters is the layer a business depends on: application structure, APIs, data, performance, and the last mile of a site that has to take enquiries or orders. I take a problem from the browser to the server and leave a clear record of what changed.`,
 
-    current: `Today that production problem-solving still sits at the centre of the practice. In parallel I am moving toward automation, financial technology, and more structured engineering environments, documenting the work as that experience grows.`,
+    current: `The practice is full-stack application development for SaaS products and business-critical web systems. ${FINTECH_SPECIALIZATION}`,
   }
 
   const stats = [
@@ -172,7 +173,7 @@ const Bio: React.FC = () => {
     {
       category: "Applications",
       icon: Monitor,
-      skills: ["React", "TypeScript", "Next.js", "Tailwind CSS"],
+      skills: ["React", "TypeScript", "Next.js", "APIs", "SaaS architecture"],
     },
     {
       category: "PHP, data and servers",
@@ -191,7 +192,7 @@ const Bio: React.FC = () => {
       icon: Target,
       title: "End-to-end ownership",
       description:
-        "One person from the first symptom to the live fix: browser, WordPress, database, DNS, and hosting.",
+        "One person across the application: interface, API, data, and the infrastructure it runs on.",
     },
     {
       icon: Zap,
@@ -207,9 +208,8 @@ const Bio: React.FC = () => {
     },
     {
       icon: Heart,
-      title: "Building toward financial systems",
-      description:
-        "The commercial work today is websites and infrastructure. The next chapter is automation and fintech, documented as it becomes real.",
+      title: "Fintech specialization",
+      description: FINTECH_SPECIALIZATION,
     },
   ]
 
@@ -307,7 +307,7 @@ const Bio: React.FC = () => {
                 {site.name}
               </h3>
               <p className="mb-4 text-lg text-[var(--v2-brand)]">
-                {site.title} • React | WordPress | Berlin-based
+                {site.title} • Applications | SaaS | WordPress
               </p>
 
               <div className="mb-6 flex items-center justify-center gap-2 text-sm text-[var(--v2-muted)]">

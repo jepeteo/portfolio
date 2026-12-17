@@ -3,7 +3,10 @@ import { Link } from "react-router-dom"
 import { MotionSection } from "../motion"
 import { v2PrimaryButton, v2SecondaryButton } from "../ui/v2Styles"
 import { site } from "../../config/site"
-import { RESPONSE_COPY } from "../../config/publicClaims.js"
+import {
+  EMPLOYMENT_ENQUIRY_COPY,
+  RESPONSE_COPY,
+} from "../../config/publicClaims.js"
 import { track } from "../../utils/track"
 
 const ContactCTA: React.FC = () => (
@@ -20,11 +23,10 @@ const ContactCTA: React.FC = () => (
         id="contact-cta-heading"
         className="mt-3 font-display text-[clamp(2rem,5vw,3.25rem)] font-bold tracking-tight text-[var(--v2-text)]"
       >
-        Discuss a contract, or tell me what broke.
+        Discuss an engineering opportunity.
       </h2>
       <p className="mx-auto mt-4 max-w-2xl text-lg text-[var(--v2-muted)]">
-        Name, email, and a short description is enough. {RESPONSE_COPY}{" "}
-        {site.workMode}.
+        {EMPLOYMENT_ENQUIRY_COPY} {RESPONSE_COPY} {site.workMode}.
       </p>
       <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         <Link
@@ -39,24 +41,24 @@ const ContactCTA: React.FC = () => (
             })
           }
         >
-          Discuss an engineering contract
+          Discuss an engineering opportunity
         </Link>
         <Link
-          to="/contact"
+          to="/services"
           className={v2SecondaryButton}
           onClick={() =>
             track("cta_click", {
               brand: "theodorosmentis",
               offer: "website-help",
               cta_location: "home-contact-cta",
-              destination: "/contact",
+              destination: "/services",
             })
           }
         >
-          I need help with a website
+          Website and technical support
         </Link>
         <Link to="/services/emergency-website-help" className={v2SecondaryButton}>
-          Emergency help
+          Emergency website help
         </Link>
       </div>
     </div>

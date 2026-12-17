@@ -22,9 +22,9 @@ const CertificationsPreview: React.FC = () => {
       <div className="container relative z-10 mx-auto max-w-6xl px-6">
         <V2SectionHead
           titleId="certificates-preview-heading"
-          label="Certifications"
-          title={`${total} public certificates.`}
-          copy="A selection from the public archive. Open the full list to search and filter it."
+          label="Selected certifications"
+          title="Selected relevant certifications."
+          copy={`${total} public certificates in the archive. This is a short selection. Open the full list to search and filter it.`}
         />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {preview.map((cert) => (

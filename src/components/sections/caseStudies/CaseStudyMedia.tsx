@@ -55,7 +55,7 @@ const CaseStudyMedia: React.FC<CaseStudyMediaProps> = ({
         className={`m-0 bg-[var(--v2-panel-2)] px-4 py-3 font-mono text-[11px] leading-relaxed text-[var(--v2-soft)] ${frameClass}`}
       >
         {study.status ??
-          "Internal application. Screens and live URL are not public."}
+          "Authenticated screens and customer data are not published."}
       </p>
     )
   }
