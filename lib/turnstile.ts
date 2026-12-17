@@ -38,8 +38,8 @@ export async function verifyTurnstileToken(
       return false
     }
     return true
-  } catch (error) {
-    console.error("Turnstile siteverify failed", error)
+  } catch {
+    console.error("Turnstile siteverify failed")
     return false
   }
 }

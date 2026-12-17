@@ -52,20 +52,30 @@ export function createCsrfToken(): string {
   return `${payload}.${sign(payload)}`
 }
 
+function headerString(value: HeaderValue): string {
+  if (typeof value === "string") return value
+  if (Array.isArray(value)) {
+    return value.find((entry) => typeof entry === "string") ?? ""
+  }
+  return ""
+}
+
 export function requestIsHttps(req: CsrfRequest): boolean {
-  const forwarded = req.headers["x-forwarded-proto"]
-  const proto = Array.isArray(forwarded) ? forwarded[0] : forwarded
+  const headers = req?.headers
+  if (!headers || typeof headers !== "object") return true
+
+  const proto = headerString(headers["x-forwarded-proto"])
   if (proto) {
     return proto.split(",")[0].trim() === "https"
   }
 
-  const hostHeader = req.headers.host
-  const host = (Array.isArray(hostHeader) ? hostHeader[0] : hostHeader) || ""
+  const host = headerString(headers.host)
   if (
     host.startsWith("localhost:") ||
     host.startsWith("127.0.0.1:") ||
     host === "localhost" ||
-    host === "127.0.0.1"
+    host === "127.0.0.1" ||
+    host.startsWith("[::1]")
   ) {
     return false
   }
@@ -79,57 +89,72 @@ export function buildCsrfCookie(token: string, secure: boolean): string {
   return `${CSRF_COOKIE_NAME}=${token}; Max-Age=${maxAge}; Path=/; HttpOnly${secureFlag}; SameSite=Strict`
 }
 
-function extractCookieValue(cookieHeader: string | undefined, name: string): string {
-  if (!cookieHeader) {
-    return ""
-  }
+function extractCookieValue(cookieHeader: string, name: string): string {
+  if (!cookieHeader) return ""
 
   const cookie = cookieHeader
     .split(";")
     .map((entry) => entry.trim())
     .find((entry) => entry.startsWith(`${name}=`))
+  if (!cookie) return ""
 
-  return cookie ? decodeURIComponent(cookie.split("=").slice(1).join("=")) : ""
+  const raw = cookie.split("=").slice(1).join("=")
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    return ""
+  }
+}
+
+function timingSafeEqualHex(expectedHex: string, providedHex: string): boolean {
+  if (!/^[0-9a-f]+$/i.test(providedHex) || expectedHex.length !== providedHex.length) {
+    return false
+  }
+  const expectedBuf = Buffer.from(expectedHex, "hex")
+  const providedBuf = Buffer.from(providedHex, "hex")
+  if (expectedBuf.length === 0 || expectedBuf.length !== providedBuf.length) {
+    return false
+  }
+  return crypto.timingSafeEqual(expectedBuf, providedBuf)
+}
+
+function timingSafeEqualText(left: string, right: string): boolean {
+  const leftBuf = Buffer.from(left)
+  const rightBuf = Buffer.from(right)
+  if (leftBuf.length !== rightBuf.length) return false
+  return crypto.timingSafeEqual(leftBuf, rightBuf)
 }
 
 function isValidSignedToken(token: string): boolean {
   const parts = token.split(".")
-  if (parts.length !== 3) {
-    return false
-  }
+  if (parts.length !== 3) return false
 
   const [nonce, expiryRaw, providedSig] = parts
   const expiry = Number(expiryRaw)
-  if (!nonce || !Number.isFinite(expiry) || expiry <= Date.now()) {
-    return false
-  }
+  if (!nonce || !Number.isFinite(expiry) || expiry <= Date.now()) return false
 
-  const expectedSig = sign(`${nonce}.${expiry}`)
-  const expectedBuf = Buffer.from(expectedSig, "hex")
-  const providedBuf = Buffer.from(providedSig, "hex")
-  if (expectedBuf.length !== providedBuf.length) {
-    return false
-  }
-
-  return crypto.timingSafeEqual(expectedBuf, providedBuf)
+  return timingSafeEqualHex(sign(`${nonce}.${expiry}`), providedSig)
 }
 
 export function verifyCsrf(req: CsrfRequest, providedToken: string): boolean {
-  if (!providedToken || !isValidSignedToken(providedToken)) {
+  try {
+    if (typeof providedToken !== "string" || !providedToken || !isValidSignedToken(providedToken)) {
+      return false
+    }
+
+    const headers = req?.headers
+    if (!headers || typeof headers !== "object") return false
+    const rawCookie = headers.cookie
+    const cookieHeader = Array.isArray(rawCookie)
+      ? rawCookie.filter((entry): entry is string => typeof entry === "string").join(";")
+      : typeof rawCookie === "string"
+        ? rawCookie
+        : ""
+    const cookieToken = extractCookieValue(cookieHeader, CSRF_COOKIE_NAME)
+    if (!cookieToken) return false
+
+    return timingSafeEqualText(cookieToken, providedToken)
+  } catch {
     return false
   }
-
-  const cookieHeader = Array.isArray(req.headers.cookie)
-    ? req.headers.cookie.join(";")
-    : req.headers.cookie
-  const cookieToken = extractCookieValue(cookieHeader, CSRF_COOKIE_NAME)
-
-  if (!cookieToken || cookieToken.length !== providedToken.length) {
-    return false
-  }
-
-  return crypto.timingSafeEqual(
-    Buffer.from(cookieToken),
-    Buffer.from(providedToken)
-  )
 }

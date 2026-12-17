@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Contact API rejects malformed JSON, cookies, and tokens with a 4xx response. Loopback origins are development-only. Preview origins must match this deployment. The in-memory rate limit counts every attempt before Turnstile or Resend.
+- Content-Security-Policy is enforced. `X-XSS-Protection` is removed. Unversioned `/images` are no longer cached as immutable.
+- Mobile navigation moves focus into the dialog, traps it, restores it on close, and no longer vibrates.
 - Contact submissions send through Resend at `/api/contact` instead of EmailJS. The inbox message is an HTML layout with a matching plain-text copy. Reply-To is the visitor's address. `npm run dev` serves the contact routes locally.
 - Contact routes are bundled to `api/contact/*.js` before deploy. Vercel compiles a TypeScript entry in place and does not resolve extensionless local imports, which crashed `/api/contact` with `ERR_MODULE_NOT_FOUND`.
 - Production contact mail needs `RESEND_API_KEY`, `RESEND_FROM`, `CONTACT_EMAIL`, `PUBLIC_SITE_ORIGIN`, and `CSRF_SECRET`. Mail is sent from `notifications@theodorosmentis.com` on the verified domain. The public address stays `contact@theodorosmentis.com`.

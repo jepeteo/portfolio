@@ -6,7 +6,7 @@ import {
 
 type VercelRequest = {
   method?: string
-  headers: Record<string, string | string[] | undefined>
+  headers?: Record<string, string | string[] | undefined>
 }
 
 type VercelResponse = {
@@ -33,6 +33,9 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   res.setHeader("Cache-Control", "no-store")
-  res.setHeader("Set-Cookie", buildCsrfCookie(token, requestIsHttps(req)))
+  res.setHeader(
+    "Set-Cookie",
+    buildCsrfCookie(token, requestIsHttps({ headers: req.headers ?? {} }))
+  )
   res.status(200).json({ csrfToken: token })
 }

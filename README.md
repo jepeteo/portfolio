@@ -83,13 +83,14 @@ A high-performance, accessible portfolio website built with modern web technolog
 
 ### Deployment Header Notes
 
-- **Content-Security-Policy**: Sent as `Content-Security-Policy-Report-Only` so Turnstile, Vercel Analytics, and Speed Insights can be watched before the policy is enforced. `connect-src 'self'` covers `/api/contact`.
-- **Why headers are also on `routes`**: This project uses legacy `routes` for real HTTP 404s. While that key is set, Vercel does not apply the top-level `headers` or `redirects` entries, which is why production was missing CSP and why `/projects/technical-rescue` returned 404. The same policy and the rescue redirect are declared on `routes`.
+- **Content-Security-Policy**: Enforced. `script-src` is `'self'`, Cloudflare Turnstile, and `https://va.vercel-scripts.com`. `connect-src` also allows `https://vitals.vercel-insights.com` for Speed Insights beacons. `script-src` has no `unsafe-inline` or `unsafe-eval`. JSON-LD is `application/ld+json`, which browsers do not execute, so it does not need a script hash. `style-src` keeps `'unsafe-inline'` because the document has a critical `<style>` block and React/Framer set style attributes. Fonts are self-hosted from `/fonts`. `connect-src 'self'` covers `/api/contact`.
+- **Why headers are also on `routes`**: This project uses legacy `routes` for real HTTP 404s. While that key is set, Vercel does not apply the top-level `headers` or `redirects` entries, which is why production was missing CSP and why `/projects/technical-rescue` returned 404. The same policy and the rescue redirect are declared on `routes`. Keep the two copies identical.
 - **HSTS**: `max-age=63072000; includeSubDomains`. Preload is intentionally not set.
 - **CORS**: Static HTML was served with `Access-Control-Allow-Origin: *` by the platform, not by this repo. The route config deletes that header. Nothing on the site needs cross-origin reads of the documents.
 - **Cross-Origin-Embedder-Policy**: Uses `credentialless` in production headers.
 - **Why not `require-corp`**: The site loads third-party analytics resources that may not return compatible CORP/CORS headers in every path.
-- **Security stance**: Keep the report-only CSP and the other security headers, but avoid unnecessary cross-origin isolation requirements that can block analytics/contact behavior.
+- **Security stance**: CSP is enforced. `X-XSS-Protection` is not sent. Hashed `/assets` stay immutable. Unversioned `/images` use a one-day cache with stale-while-revalidate, so a replaced screenshot is not pinned for a year. Cross-origin isolation stays `credentialless` so analytics and Turnstile are not blocked.
+- **Contact origins**: `/api/contact` accepts `https://www.theodorosmentis.com`, `https://theodorosmentis.com`, and the current deployment host from `VERCEL_URL`, `VERCEL_BRANCH_URL`, or `VERCEL_PROJECT_PRODUCTION_URL`. Loopback HTTP is accepted only when `VERCEL_ENV` is not `production` or `preview`. The in-memory rate limit is per warm serverless instance, not a global quota.
 
 ### Development Tools
 

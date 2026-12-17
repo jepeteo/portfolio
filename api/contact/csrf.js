@@ -23,15 +23,22 @@ function createCsrfToken() {
   const payload = `${nonce}.${expiry}`;
   return `${payload}.${sign(payload)}`;
 }
+function headerString(value) {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) {
+    return value.find((entry) => typeof entry === "string") ?? "";
+  }
+  return "";
+}
 function requestIsHttps(req) {
-  const forwarded = req.headers["x-forwarded-proto"];
-  const proto = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+  const headers = req?.headers;
+  if (!headers || typeof headers !== "object") return true;
+  const proto = headerString(headers["x-forwarded-proto"]);
   if (proto) {
     return proto.split(",")[0].trim() === "https";
   }
-  const hostHeader = req.headers.host;
-  const host = (Array.isArray(hostHeader) ? hostHeader[0] : hostHeader) || "";
-  if (host.startsWith("localhost:") || host.startsWith("127.0.0.1:") || host === "localhost" || host === "127.0.0.1") {
+  const host = headerString(headers.host);
+  if (host.startsWith("localhost:") || host.startsWith("127.0.0.1:") || host === "localhost" || host === "127.0.0.1" || host.startsWith("[::1]")) {
     return false;
   }
   return true;
@@ -59,7 +66,10 @@ function handler(req, res) {
     return;
   }
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("Set-Cookie", buildCsrfCookie(token, requestIsHttps(req)));
+  res.setHeader(
+    "Set-Cookie",
+    buildCsrfCookie(token, requestIsHttps({ headers: req.headers ?? {} }))
+  );
   res.status(200).json({ csrfToken: token });
 }
 export {
